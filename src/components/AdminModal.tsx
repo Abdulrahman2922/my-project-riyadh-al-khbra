@@ -34,6 +34,7 @@ import {
 import { ADMIN_SESSION_KEY, verifyAdminPasscode } from '../utils/auth';
 import { downloadTextFile, generateStandaloneHtml } from '../utils/htmlExporter';
 import { HeroOverrides } from '../utils/siteContentStore';
+import { markOwnerDevice } from '../utils/visitorStats';
 import { AdminContentManager } from './AdminContentManager';
 
 interface AdminModalProps {
@@ -48,6 +49,7 @@ interface AdminModalProps {
   submissionsError: string | null;
   onAdminSignIn: () => Promise<void>;
   onAdminSignOut: () => Promise<void>;
+  onResetVisitorCount: () => Promise<void>;
   submissions: ServiceSubmission[];
   landmarks: LandmarkItem[];
   figures: NotableFigure[];
@@ -96,6 +98,7 @@ export function AdminModal({
   submissionsError,
   onAdminSignIn,
   onAdminSignOut,
+  onResetVisitorCount,
   submissions,
   landmarks,
   figures,
@@ -151,6 +154,8 @@ export function AdminModal({
   const [subFilter, setSubFilter] = useState<'الكل' | ServiceRequestStatus>('الكل');
   const [signingIn, setSigningIn] = useState(false);
   const [subActionError, setSubActionError] = useState('');
+  const [resettingVisitors, setResettingVisitors] = useState(false);
+  const [visitorsResetMsg, setVisitorsResetMsg] = useState('');
 
   useEffect(() => {
     setSheetUrlInput(dataState.sheetUrl);
@@ -234,6 +239,7 @@ export function AdminModal({
     try {
       const ok = await verifyAdminPasscode(passcode);
       if (ok) {
+        markOwnerDevice();
         setUnlocked(true);
         setPasscode('');
         try {
@@ -370,7 +376,10 @@ export function AdminModal({
 
           <div className="flex items-center gap-2">
             {unlocked && (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F8F7F4] border border-[#DFDAD0] text-xs">
+              <div
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F8F7F4] border border-[#DFDAD0] text-xs"
+                title={t.adminVisitorsOwnerNote}
+              >
                 <Users className="w-3.5 h-3.5 text-[#1B4332]" aria-hidden="true" />
                 <span className="text-[#5C574F]">{t.adminVisitorsLabel}:</span>
                 <strong className="font-display text-sm font-bold text-[#1A1816] tabular-nums">
@@ -800,11 +809,40 @@ export function AdminModal({
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#DFDAD0] rounded-lg bg-[#F8F7F4]">
-                    <div className="p-4 border-s border-[#DFDAD0] first:border-s-0">
+                    <div className="p-4 border-s border-[#DFDAD0] first:border-s-0 space-y-1">
                       <p className="font-display text-2xl font-bold text-[#1B4332] tabular-nums">
                         {visitorCount === null ? '—' : visitorCount.toLocaleString(lang === 'ar' ? 'ar-SA' : 'en-US')}
                       </p>
                       <p className="text-xs text-[#5C574F]">{t.adminVisitorsLabel}</p>
+                      <p className="text-[11px] text-[#8A6035]">{t.adminVisitorsOwnerNote}</p>
+                      {isFirebaseAdmin && (
+                        <button
+                          type="button"
+                          disabled={resettingVisitors}
+                          onClick={async () => {
+                            setResettingVisitors(true);
+                            setVisitorsResetMsg('');
+                            setSubActionError('');
+                            try {
+                              await onResetVisitorCount();
+                              setVisitorsResetMsg(t.adminVisitorsResetDone);
+                            } catch {
+                              setSubActionError(t.adminSubSyncError);
+                            } finally {
+                              setResettingVisitors(false);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 pt-0.5 text-[11px] font-medium text-[#5C574F] hover:text-[#991B1B] underline underline-offset-2 disabled:opacity-50 cursor-pointer"
+                        >
+                          <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                          <span>{t.adminVisitorsResetBtn}</span>
+                        </button>
+                      )}
+                      {visitorsResetMsg && (
+                        <p role="status" className="text-[11px] font-medium text-[#1B4332]">
+                          {visitorsResetMsg}
+                        </p>
+                      )}
                     </div>
                     <div className="p-4 border-s border-[#DFDAD0]">
                       <p className="font-display text-2xl font-bold text-[#1A1816] tabular-nums">

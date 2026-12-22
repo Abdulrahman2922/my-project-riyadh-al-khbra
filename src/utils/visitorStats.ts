@@ -1,10 +1,40 @@
-import { doc, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { doc, onSnapshot, runTransaction, serverTimestamp, setDoc } from 'firebase/firestore';
 import { OperationType, db, handleFirestoreError } from '../firebase';
 
 const VISITOR_SESSION_KEY = 'rk_visit_counted_v1';
+const OWNER_DEVICE_KEY = 'rk_is_owner_device_v1';
 const VISITOR_DOC_PATH = 'site_stats/visitors';
 
-export async function recordVisitOnce(): Promise<void> {
+export function markOwnerDevice(): void {
+  try {
+    localStorage.setItem(OWNER_DEVICE_KEY, '1');
+  } catch {
+    // ignore storage errors
+  }
+  try {
+    sessionStorage.setItem(VISITOR_SESSION_KEY, '1');
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function isOwnerDevice(): boolean {
+  try {
+    return localStorage.getItem(OWNER_DEVICE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export async function recordVisitOnce(isOwnerUser = false): Promise<void> {
+  if (isOwnerUser) {
+    markOwnerDevice();
+    return;
+  }
+  if (isOwnerDevice()) {
+    return;
+  }
+
   try {
     if (sessionStorage.getItem(VISITOR_SESSION_KEY) === '1') {
       return;
@@ -26,7 +56,7 @@ export async function recordVisitOnce(): Promise<void> {
         return;
       }
       const raw = snap.data()?.count;
-      const current = typeof raw === 'number' && Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : 1;
+      const current = typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
       tx.update(ref, {
         count: current + 1,
         updatedAt: serverTimestamp(),
@@ -44,6 +74,18 @@ export async function recordVisitOnce(): Promise<void> {
     } catch {
       // Avoid breaking page load if offline or temporarily restricted
     }
+  }
+}
+
+export async function resetVisitorCount(): Promise<void> {
+  const ref = doc(db, 'site_stats', 'visitors');
+  try {
+    await setDoc(ref, {
+      count: 0,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, VISITOR_DOC_PATH);
   }
 }
 

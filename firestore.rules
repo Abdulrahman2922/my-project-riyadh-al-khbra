@@ -36,7 +36,7 @@ service cloud.firestore {
       return data.keys().hasAll(['count', 'updatedAt'])
         && data.keys().hasOnly(['count', 'updatedAt'])
         && data.count is int
-        && data.count >= 1
+        && data.count >= 0
         && data.updatedAt is timestamp;
     }
 
@@ -62,21 +62,27 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    // Aggregate public visitor counter (no PII; atomic +1 increments only)
+    // Aggregate public visitor counter (no PII; atomic +1 increments for visitors, reset to 0 for verified admin)
     match /site_stats/{statId} {
       allow get: if isValidId(statId) && statId == 'visitors';
       allow list: if false;
       allow create: if isValidId(statId)
         && statId == 'visitors'
         && isValidVisitorStat(incoming())
-        && incoming().count == 1
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+        && (
+          incoming().count == 1
+          || (isAdmin() && incoming().count == 0)
+        );
       allow update: if isValidId(statId)
         && statId == 'visitors'
         && isValidVisitorStat(incoming())
         && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
-        && incoming().count == existing().count + 1
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+        && (
+          incoming().count == existing().count + 1
+          || (isAdmin() && incoming().count == 0)
+        );
       allow delete: if false;
     }
 

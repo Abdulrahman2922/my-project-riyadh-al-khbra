@@ -234,51 +234,6 @@ export function generateStandaloneHtml(
     .sub-kpi { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
     .sub-kpi strong { display: block; font-family: var(--font-display); font-size: 24px; color: var(--ink); }
     .sub-kpi span { font-size: 12px; color: var(--muted); }
-
-    @keyframes bulbul-glide {
-      0%, 100% { transform: translateX(0) translateY(0) rotate(-2deg); }
-      25% { transform: translateX(7px) translateY(-5px) rotate(3deg); }
-      50% { transform: translateX(0) translateY(-8px) rotate(0deg); }
-      75% { transform: translateX(-7px) translateY(-4px) rotate(-4deg); }
-    }
-    @keyframes bulbul-thinking {
-      0%, 100% { transform: translateY(0) scale(1) rotate(-3deg); }
-      50% { transform: translateY(-8px) scale(1.04) rotate(3deg); }
-    }
-    .bulbul-card { max-width: 820px; margin: 0 auto; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
-    .bulbul-head { background: #142F24; color: #fff; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid rgba(201,164,108,0.35); }
-    .bulbul-avatar-lg { width: 84px; height: 84px; border-radius: 999px; border: 2px solid #F5D7A4; overflow: hidden; background: var(--paper); animation: bulbul-glide 7s ease-in-out infinite; flex-shrink: 0; }
-    .bulbul-avatar-lg.thinking { animation: bulbul-thinking 0.9s ease-in-out infinite; }
-    .bulbul-avatar-lg img, .bulbul-avatar-sm img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); }
-    .bulbul-messages { padding: 20px; max-height: 400px; min-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; background: var(--paper); }
-    .bulbul-row { display: flex; align-items: flex-end; gap: 10px; }
-    .bulbul-row.user { justify-content: flex-end; }
-    .bulbul-avatar-sm { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line); overflow: hidden; background: #fff; flex-shrink: 0; }
-    .bulbul-bubble { max-width: 82%; padding: 12px 16px; border-radius: 16px; font-size: 14px; line-height: 1.7; white-space: pre-line; }
-    .bulbul-bubble.bot { background: #fff; border: 1px solid var(--line); color: var(--ink); border-end-start-radius: 4px; }
-    .bulbul-bubble.user { background: var(--palm); color: #fff; border-end-end-radius: 4px; }
-    .bulbul-sugs { padding: 12px 20px 6px; background: #fff; border-top: 1px solid var(--sand); display: flex; flex-wrap: wrap; gap: 8px; }
-    .bulbul-sug-btn { font-family: inherit; font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
-    .bulbul-sug-btn:hover { background: var(--sand); border-color: var(--palm); }
-    .bulbul-form { padding: 14px 20px 10px; background: #fff; display: flex; gap: 10px; }
-    .bulbul-note { text-align: center; font-size: 11px; color: var(--muted); background: #fff; padding: 0 20px 16px; }
-
-    @keyframes palm-sway {
-      0%, 100% { transform: rotate(-4deg); }
-      50% { transform: rotate(5deg); }
-    }
-    @keyframes palm-ring {
-      0% { transform: scale(1); opacity: 0.45; }
-      100% { transform: scale(1.24); opacity: 0; }
-    }
-    .palm-svg-crown { transform-origin: 51px 40px; animation: palm-sway 3.8s ease-in-out infinite; }
-    .bulbul-avatar-lg svg, .bulbul-avatar-sm svg, .bulbul-fab-bird svg { width: 100%; height: 100%; display: block; }
-    .bulbul-fab { position: fixed; bottom: 20px; left: 20px; z-index: 45; display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 999px; background: var(--palm); color: #fff; border: 1px solid rgba(245,215,164,0.55); box-shadow: 0 12px 28px rgba(0,0,0,0.22); cursor: pointer; text-decoration: none; transition: transform 0.18s ease; }
-    .bulbul-fab:hover { transform: scale(1.04); background: var(--palm-hover); }
-    .bulbul-fab::before { content: ""; position: absolute; inset: 0; border-radius: 999px; border: 2px solid var(--palm); animation: palm-ring 2.6s ease-out infinite; pointer-events: none; }
-    .bulbul-fab-bird { width: 44px; height: 44px; border-radius: 999px; border: 2px solid #F5D7A4; background: var(--paper); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .bulbul-fab-title { display: block; font-family: var(--font-display); font-size: 18px; font-weight: 700; line-height: 1.1; }
-    .bulbul-fab-sub { display: block; font-size: 10px; color: #F5D7A4; }
     .admin-lock-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; transition: color 0.18s ease, border-color 0.18s ease; }
     .admin-lock-btn:hover { color: var(--palm); border-color: var(--palm); }
   </style>
@@ -293,7 +248,6 @@ export function generateStandaloneHtml(
         <a href="#figures" data-t="navFigures">الشخصيات</a>
         <a href="#neighborhoods" data-t="navNeighborhoods">الأحياء</a>
         <a href="#history" data-t="navHistory">التاريخ</a>
-        <a href="#bulbul" data-t="navBulbul">مرسال الخبراء</a>
         <button type="button" onclick="openTeam()" data-t="navAbout">تعرّف علينا</button>
       </nav>
       <div class="header-actions">
@@ -455,39 +409,6 @@ export function generateStandaloneHtml(
       </div>
     </section>
 
-    <!-- BULBUL AI ADVISOR (right before Services/Complaints) -->
-    <section id="bulbul">
-      <div class="container">
-        <div style="text-align:center;max-width:640px;margin:0 auto 28px;">
-          <p class="kicker" data-t="bulbulKicker"></p>
-          <h2 style="font-size:36px;margin-bottom:8px;" data-t="bulbulTitle"></h2>
-          <p style="color:var(--muted);" data-t="bulbulSubtitle"></p>
-        </div>
-        <div class="bulbul-card">
-          <div class="bulbul-head">
-            <div style="display:flex;align-items:center;gap:14px;">
-              <div id="bulbul-avatar" class="bulbul-avatar-lg">
-                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#F8F7F4"/><ellipse cx="50" cy="83" rx="26" ry="8" fill="#C9A46C"/><path d="M46 82 C47 68,49 54,48 40 L54 40 C55 54,54 68,56 82 Z" fill="#7A512E"/><g class="palm-svg-crown"><circle cx="40" cy="52" r="2.6" fill="#D99B26"/><circle cx="62" cy="52" r="2.6" fill="#D99B26"/><path d="M51 39 C38 25,22 24,15 35 C25 32,38 33,51 39 Z" fill="#2D6A4F"/><path d="M51 39 C64 25,80 24,87 35 C77 32,64 33,51 39 Z" fill="#2D6A4F"/><path d="M51 40 C36 36,20 42,16 54 C27 46,39 43,51 40 Z" fill="#1B4332"/><path d="M51 40 C66 36,82 42,86 54 C75 46,63 43,51 40 Z" fill="#1B4332"/><path d="M51 38 C42 21,30 16,22 21 C32 22,42 27,51 38 Z" fill="#40916C"/><path d="M51 38 C60 21,72 16,80 21 C70 22,60 27,51 38 Z" fill="#40916C"/><path d="M51 38 C48 22,49 12,51 9 C53 12,54 22,51 38 Z" fill="#52B788"/><circle cx="51" cy="39" r="3.4" fill="#6F4827"/></g></svg>
-              </div>
-              <div>
-                <h3 class="display" style="font-size:28px;line-height:1.1;color:#fff;" data-t="bulbulTitle"></h3>
-                <p style="font-size:13px;color:#F5D7A4;font-weight:600;" data-t="bulbulKicker"></p>
-                <p id="bulbul-status" style="font-size:12px;color:rgba(255,255,255,0.82);" data-t="bulbulStatusReady"></p>
-              </div>
-            </div>
-            <button type="button" class="btn btn-hero-outline" onclick="resetBulbul()" data-t="bulbulClear"></button>
-          </div>
-          <div id="bulbul-messages" class="bulbul-messages"></div>
-          <div id="bulbul-sugs" class="bulbul-sugs"></div>
-          <form class="bulbul-form" onsubmit="submitBulbul(event)">
-            <input type="text" id="bulbul-input" maxlength="800" />
-            <button type="submit" class="btn btn-primary" id="bulbul-send-btn" data-t="bulbulSend"></button>
-          </form>
-          <p class="bulbul-note" data-t="bulbulFootnote"></p>
-        </div>
-      </div>
-    </section>
-
     <!-- SERVICES -->
     <section id="services" class="alt">
       <div class="container">
@@ -552,7 +473,6 @@ export function generateStandaloneHtml(
         <a href="#figures" data-t="navFigures"></a>
         <a href="#neighborhoods" data-t="navNeighborhoods"></a>
         <a href="#history" data-t="navHistory"></a>
-        <a href="#bulbul" style="color:var(--palm);font-weight:600;" data-t="navBulbul"></a>
         <button type="button" onclick="openTeam()" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;" data-t="navAbout"></button>
       </div>
     </div>
@@ -661,17 +581,6 @@ export function generateStandaloneHtml(
       </div>
     </div>
   </div>
-
-  <!-- Floating bottom-left Mersal Al-Khabra button with animated swaying palm tree -->
-  <a href="#bulbul" class="bulbul-fab" aria-label="مرسال الخبراء">
-    <span class="bulbul-fab-bird">
-      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#F8F7F4"/><ellipse cx="50" cy="83" rx="26" ry="8" fill="#C9A46C"/><path d="M46 82 C47 68,49 54,48 40 L54 40 C55 54,54 68,56 82 Z" fill="#7A512E"/><g class="palm-svg-crown"><circle cx="40" cy="52" r="2.6" fill="#D99B26"/><circle cx="62" cy="52" r="2.6" fill="#D99B26"/><path d="M51 39 C38 25,22 24,15 35 C25 32,38 33,51 39 Z" fill="#2D6A4F"/><path d="M51 39 C64 25,80 24,87 35 C77 32,64 33,51 39 Z" fill="#2D6A4F"/><path d="M51 40 C36 36,20 42,16 54 C27 46,39 43,51 40 Z" fill="#1B4332"/><path d="M51 40 C66 36,82 42,86 54 C75 46,63 43,51 40 Z" fill="#1B4332"/><path d="M51 38 C42 21,30 16,22 21 C32 22,42 27,51 38 Z" fill="#40916C"/><path d="M51 38 C60 21,72 16,80 21 C70 22,60 27,51 38 Z" fill="#40916C"/><path d="M51 38 C48 22,49 12,51 9 C53 12,54 22,51 38 Z" fill="#52B788"/><circle cx="51" cy="39" r="3.4" fill="#6F4827"/></g></svg>
-    </span>
-    <span>
-      <span class="bulbul-fab-title" data-t="bulbulTitle"></span>
-      <span class="bulbul-fab-sub" data-t="bulbulKicker"></span>
-    </span>
-  </a>
 
   <script>
     const INITIAL_DATA = ${initialDataJson};
@@ -811,21 +720,11 @@ export function generateStandaloneHtml(
       document.getElementById('new-summary').placeholder = t('adminFieldSummary');
       document.getElementById('new-content').placeholder = t('adminFieldContent');
       document.getElementById('new-image').placeholder = t('adminFieldImage');
-      document.getElementById('bulbul-input').placeholder = t('bulbulPlaceholder');
-      const fabEl = document.querySelector('.bulbul-fab');
-      if (fabEl) fabEl.setAttribute('aria-label', t('bulbulTitle'));
-      const avatarImg = document.querySelector('#bulbul-avatar img');
-      if (avatarImg) avatarImg.setAttribute('alt', t('bulbulTitle'));
       const teamList = INITIAL_DATA.team[currentLang] || INITIAL_DATA.team.ar;
       document.getElementById('footer-team-names').textContent = teamList.join(' · ');
       document.getElementById('data-source-note').textContent = sheetUrl ? t('newsModeSheet') : t('newsModeLocal');
       populateSelects();
       updateSubTabCount();
-      renderBulbulSugs();
-      if (bulbulMessages.length > 0 && bulbulMessages[0].isWelcome) {
-        bulbulMessages[0].text = t('bulbulWelcome');
-        renderBulbulMessages();
-      }
     }
 
     function changeLang(code) {
@@ -1193,126 +1092,6 @@ export function generateStandaloneHtml(
       renderNews(); renderAdminArticles();
     }
 
-    let bulbulMessages = [{ role: 'assistant', text: '', isWelcome: true }];
-    let bulbulLoading = false;
-    function renderBulbulSugs() {
-      const box = document.getElementById('bulbul-sugs');
-      if (!box) return;
-      const list = [t('bulbulSug1'), t('bulbulSug2'), t('bulbulSug3'), t('bulbulSug4')];
-      box.innerHTML = list.map(s => '<button type="button" class="bulbul-sug-btn" data-q="' + escapeHtml(s) + '" onclick="askBulbul(this.dataset.q)">' + escapeHtml(s) + '</button>').join('');
-    }
-    function formatBulbulSafe(raw) {
-      return String(raw || '').split('\\n').map(line => {
-        const tLine = line.trim();
-        if (!tLine) return '<div style="height:6px;"></div>';
-        const isBullet = tLine.startsWith('* ') || tLine.startsWith('- ');
-        const safe = escapeHtml(isBullet ? tLine.slice(2) : line).replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>');
-        return isBullet
-          ? '<div style="display:flex;gap:8px;align-items:flex-start;"><span style="color:#8A6035;font-weight:700;">•</span><span>' + safe + '</span></div>'
-          : '<p style="margin-bottom:4px;">' + safe + '</p>';
-      }).join('');
-    }
-    function renderBulbulMessages() {
-      const box = document.getElementById('bulbul-messages');
-      if (!box) return;
-      const PALM_ICON = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#F8F7F4"/><ellipse cx="50" cy="83" rx="26" ry="8" fill="#C9A46C"/><path d="M46 82 C47 68,49 54,48 40 L54 40 C55 54,54 68,56 82 Z" fill="#7A512E"/><g class="palm-svg-crown"><circle cx="40" cy="52" r="2.6" fill="#D99B26"/><circle cx="62" cy="52" r="2.6" fill="#D99B26"/><path d="M51 39 C38 25,22 24,15 35 C25 32,38 33,51 39 Z" fill="#2D6A4F"/><path d="M51 39 C64 25,80 24,87 35 C77 32,64 33,51 39 Z" fill="#2D6A4F"/><path d="M51 40 C36 36,20 42,16 54 C27 46,39 43,51 40 Z" fill="#1B4332"/><path d="M51 40 C66 36,82 42,86 54 C75 46,63 43,51 40 Z" fill="#1B4332"/><path d="M51 38 C42 21,30 16,22 21 C32 22,42 27,51 38 Z" fill="#40916C"/><path d="M51 38 C60 21,72 16,80 21 C70 22,60 27,51 38 Z" fill="#40916C"/><path d="M51 38 C48 22,49 12,51 9 C53 12,54 22,51 38 Z" fill="#52B788"/><circle cx="51" cy="39" r="3.4" fill="#6F4827"/></g></svg>';
-      box.innerHTML = bulbulMessages.map(m => {
-        if (m.role === 'assistant') {
-          return '<div class="bulbul-row"><div class="bulbul-avatar-sm">' + PALM_ICON + '</div><div class="bulbul-bubble bot">' + formatBulbulSafe(m.text) + '</div></div>';
-        }
-        return '<div class="bulbul-row user"><div class="bulbul-bubble user">' + escapeHtml(m.text) + '</div></div>';
-      }).join('');
-      if (bulbulLoading) {
-        box.innerHTML += '<div class="bulbul-row"><div class="bulbul-avatar-sm">' + PALM_ICON + '</div><div class="bulbul-bubble bot" style="color:var(--muted);">' + escapeHtml(t('bulbulThinking')) + '</div></div>';
-      }
-      box.scrollTop = box.scrollHeight;
-    }
-    function resetBulbul() {
-      bulbulMessages = [{ role: 'assistant', text: t('bulbulWelcome'), isWelcome: true }];
-      bulbulLoading = false;
-      renderBulbulMessages();
-    }
-    function submitBulbul(e) {
-      e.preventDefault();
-      const inp = document.getElementById('bulbul-input');
-      const val = (inp.value || '').trim();
-      if (!val) return;
-      inp.value = '';
-      askBulbul(val);
-    }
-    async function askBulbul(text) {
-      if (!text || bulbulLoading) return;
-      bulbulMessages.push({ role: 'user', text: text });
-      if (window.location.protocol === 'file:') {
-        const offlineMsg = currentLang === 'ar'
-          ? 'يعمل مرسال الخبراء عبر رابط الموقع المنشور مباشرةً على المتصفح (لا يعمل عند فتح ملف HTML بدون خادم).'
-          : 'Mersal Al-Khabra requires the live published site URL to reply (it cannot call the server when opened as a local file).';
-        bulbulMessages.push({ role: 'assistant', text: offlineMsg });
-        renderBulbulMessages();
-        return;
-      }
-      bulbulLoading = true;
-      document.getElementById('bulbul-avatar').classList.add('thinking');
-      document.getElementById('bulbul-status').textContent = t('bulbulThinking');
-      document.getElementById('bulbul-send-btn').disabled = true;
-      renderBulbulMessages();
-
-      const attempt = async () => {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 30000);
-        try {
-          const res = await fetch('/api/bulbul/chat', {
-            method: 'POST',
-            credentials: 'same-origin',
-            cache: 'no-store',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              messages: bulbulMessages.filter(m => !m.isWelcome).map(m => ({ role: m.role, text: m.text })),
-              lang: currentLang
-            }),
-            signal: controller.signal
-          });
-          const raw = await res.text().catch(() => '');
-          let data = null;
-          const trimmed = raw.trim();
-          if (trimmed && (trimmed.startsWith('{') || trimmed.startsWith('['))) {
-            try { data = JSON.parse(trimmed); } catch (e) { data = null; }
-          }
-          if (res.ok && data && data.reply) return { ok: true, reply: data.reply, followUps: Array.isArray(data.followUps) ? data.followUps : [], section: data.section || 'none', status: res.status };
-          if (data && data.error) return { ok: false, error: data.error, status: res.status };
-          if (res.status === 404 || res.status === 405) {
-            return { ok: false, status: res.status, error: currentLang === 'ar' ? 'خادم مرسال الخبراء غير متاح على هذا الرابط. افتح رابط الموقع المنشور الكامل.' : 'Mersal Al-Khabra server endpoint is unavailable on this URL.' };
-          }
-          if (res.redirected || res.status === 401 || res.status === 403) {
-            return { ok: false, status: res.status, error: currentLang === 'ar' ? 'انتهت جلسة المتصفح مؤقتاً. أعد تحميل الصفحة ثم جرّب مرة أخرى.' : 'Your browser session expired. Please refresh and try again.' };
-          }
-          return { ok: false, status: res.status, error: t('bulbulErrorFallback') };
-        } catch (err) {
-          if (err && err.name === 'AbortError') {
-            return { ok: false, status: 408, error: currentLang === 'ar' ? 'استغرق الرد وقتاً أطول من المعتاد. حاول مرة أخرى.' : 'Request timed out. Please try again.' };
-          }
-          return { ok: false, status: 0, error: t('bulbulErrorFallback') };
-        } finally {
-          clearTimeout(timeoutId);
-        }
-      };
-
-      try {
-        let result = await attempt();
-        if (!result.ok && (result.status === 0 || result.status === 408 || result.status === 429 || result.status >= 500)) {
-          await new Promise(r => setTimeout(r, 450));
-          result = await attempt();
-        }
-        bulbulMessages.push({ role: 'assistant', text: result.ok && result.reply ? result.reply : (result.error || t('bulbulErrorFallback')) });
-      } finally {
-        bulbulLoading = false;
-        document.getElementById('bulbul-avatar').classList.remove('thinking');
-        document.getElementById('bulbul-status').textContent = t('bulbulStatusReady');
-        document.getElementById('bulbul-send-btn').disabled = false;
-        renderBulbulMessages();
-      }
-    }
-
     let heroIndex = 0;
     let heroPaused = false;
     function renderHeroSlides() {
@@ -1354,10 +1133,8 @@ export function generateStandaloneHtml(
     }
     setInterval(() => { if (!heroPaused) heroStep(1); }, 3000);
 
-    bulbulMessages = [{ role: 'assistant', text: t('bulbulWelcome'), isWelcome: true }];
     applyTranslations();
     renderHeroSlides();
-    renderBulbulMessages();
     renderStatic();
   </script>
 </body>

@@ -11,8 +11,6 @@ import {
 } from 'lucide-react';
 import { AdminModal } from './components/AdminModal';
 import { ArticleModal } from './components/ArticleModal';
-import { BulbulAdvisor } from './components/BulbulAdvisor';
-import { FloatingBulbul } from './components/FloatingBulbul';
 import { Header } from './components/Header';
 import { HeroSlideshow } from './components/HeroSlideshow';
 import { NeighborhoodsSection } from './components/NeighborhoodsSection';
@@ -53,7 +51,12 @@ import {
   subscribeSubmissions,
   updateSubmissionStatus,
 } from './utils/submissionsService';
-import { recordVisitOnce, subscribeVisitorCount } from './utils/visitorStats';
+import {
+  markOwnerDevice,
+  recordVisitOnce,
+  resetVisitorCount,
+  subscribeVisitorCount,
+} from './utils/visitorStats';
 import {
   fetchFromSheetOrFallback,
   loadLocalArticles,
@@ -158,8 +161,15 @@ export default function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [teamOpen, setTeamOpen] = useState(false);
 
+  const isOwnerEmail = Boolean(
+    authUser?.email && authUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+  );
+
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
+      if (user?.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        markOwnerDevice();
+      }
       setAuthUser(user);
       setAuthReady(true);
     });
@@ -167,10 +177,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    void recordVisitOnce();
     const unsub = subscribeVisitorCount((count) => setVisitorCount(count));
     return unsub;
   }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
+    void recordVisitOnce(isOwnerEmail);
+  }, [authReady, isOwnerEmail]);
 
   useEffect(() => {
     if (!authReady || !isFirebaseAdmin) {
@@ -344,11 +358,18 @@ export default function App() {
   };
 
   const handleAdminSignIn = async () => {
-    await signInWithPopup(auth, googleProvider);
+    const cred = await signInWithPopup(auth, googleProvider);
+    if (cred.user?.email && cred.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+      markOwnerDevice();
+    }
   };
 
   const handleAdminSignOut = async () => {
     await signOut(auth);
+  };
+
+  const handleResetVisitorCount = async () => {
+    await resetVisitorCount();
   };
 
   return (
@@ -921,9 +942,6 @@ export default function App() {
         {/* Documentary Videos */}
         <VideoSection t={t} lang={lang} items={videos} />
 
-        {/* AI Visitor Advisor: Ask Bulbul (right before Services/Complaints) */}
-        <BulbulAdvisor t={t} lang={lang} />
-
         {/* Services, Complaints & Rating */}
         <ServicesSection onAddSubmission={handleAddSubmission} t={t} />
       </main>
@@ -962,9 +980,6 @@ export default function App() {
             </a>
             <a href="#history" className="hover:text-[#1A1816]">
               {t.navHistory}
-            </a>
-            <a href="#bulbul" className="hover:text-[#1A1816] font-semibold text-[#1B4332]">
-              {t.navBulbul}
             </a>
             <button
               type="button"
@@ -1008,6 +1023,7 @@ export default function App() {
         submissionsError={submissionsError}
         onAdminSignIn={handleAdminSignIn}
         onAdminSignOut={handleAdminSignOut}
+        onResetVisitorCount={handleResetVisitorCount}
         submissions={submissions}
         landmarks={landmarks}
         figures={figures}
@@ -1033,9 +1049,6 @@ export default function App() {
         onSaveHero={(next: HeroOverrides | null) => updateSiteContent({ hero: next })}
         onResetSection={handleResetSection}
       />
-
-      {/* Persistent bottom-left Mersal Al-Khabra button with animated swaying palm tree */}
-      <FloatingBulbul t={t} lang={lang} />
     </div>
   );
 }

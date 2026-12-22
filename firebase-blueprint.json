@@ -7,7 +7,7 @@
       "properties": {
         "count": {
           "type": "integer",
-          "description": "Monotonically incrementing total visit count."
+          "description": "Non-owner visit count (monotonically incremented by +1 per visitor session, resettable to 0 by verified admin)."
         },
         "updatedAt": {
           "type": "string",

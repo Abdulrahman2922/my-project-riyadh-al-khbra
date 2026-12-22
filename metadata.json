@@ -1,6 +1,5 @@
 {
   "name": "رياض الخبراء",
   "description": "دليل شامل عن محافظة رياض الخبراء وتاريخها وأخبارها وأبرز شخصياتها وأحيائها وأشهر أسواقها ومعالمها التراثية ومحمية الناصرية البرية.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": []
 }

@@ -193,26 +193,12 @@ export interface TranslationDict {
   adminExportPreviewBtn: string;
   adminExportNote: string;
   adminExportDone: string;
-  // Bulbul AI Advisor
-  navBulbul: string;
-  bulbulKicker: string;
-  bulbulTitle: string;
-  bulbulSubtitle: string;
-  bulbulStatusReady: string;
-  bulbulWelcome: string;
-  bulbulPlaceholder: string;
-  bulbulSend: string;
-  bulbulThinking: string;
-  bulbulClear: string;
-  bulbulErrorFallback: string;
-  bulbulFootnote: string;
-  bulbulSug1: string;
-  bulbulSug2: string;
-  bulbulSug3: string;
-  bulbulSug4: string;
   servicesSending: string;
   servicesErrSend: string;
   adminVisitorsLabel: string;
+  adminVisitorsOwnerNote: string;
+  adminVisitorsResetBtn: string;
+  adminVisitorsResetDone: string;
   adminSubSignInPrompt: string;
   adminSubSignInBtn: string;
   adminSubSignOutBtn: string;
@@ -404,26 +390,12 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     adminExportPreviewBtn: 'معاينة النسخة المستقلة',
     adminExportNote: 'احتفظ بمجلد assets/images بجانب الملف عند فتحه خارج المنصة.',
     adminExportDone: 'تم تنزيل ملف riyad-alkhabra.html بنجاح.',
-    navBulbul: 'مرسال الخبراء',
-    bulbulKicker: 'مستشار زوار رياض الخبراء',
-    bulbulTitle: 'مرسال الخبراء',
-    bulbulSubtitle: 'اكتب أي سؤال أو طلب عن محافظة رياض الخبراء بالعامية أو الفصحى، ومرسال الخبراء يرد عليك ويلبي طلبك فوراً.',
-    bulbulStatusReady: 'مستعد لمساعدتك',
-    bulbulWelcome:
-      'يا أهلاً والله! أنا مرسال الخبراء، وأعرف رياض الخبراء زين — أحياءها، معالمها، محمية الناصرية، تاريخها، وأشهر شخصياتها. اسألني أي شيء سواء بالعامية أو الفصحى، وأبشر بعزك!',
-    bulbulPlaceholder: 'اسأل مرسال الخبراء أي شيء عن رياض الخبراء...',
-    bulbulSend: 'إرسال',
-    bulbulThinking: 'مرسال الخبراء يجهّز لك الجواب...',
-    bulbulClear: 'محادثة جديدة',
-    bulbulErrorFallback: 'تعذّر التواصل مع مرسال الخبراء الآن، حاول مرة ثانية بعد لحظات.',
-    bulbulFootnote: 'يجيب مرسال الخبراء عن كل ما يخص رياض الخبراء، ولا تتوفر لديه الأسعار أو المواعيد اللحظية.',
-    bulbulSug1: 'وش أشهر المعالم في رياض الخبراء؟',
-    bulbulSug2: 'عطني أبرز الشخصيات وأعمالهم',
-    bulbulSug3: 'رتّب لي خطة زيارة ليوم واحد',
-    bulbulSug4: 'وش هي أحياء رياض الخبراء؟',
     servicesSending: 'جارٍ الإرسال...',
     servicesErrSend: 'تعذّر إرسال الطلب الآن. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.',
     adminVisitorsLabel: 'عدد الزوار',
+    adminVisitorsOwnerNote: 'لا تُحتسب زيارات المالك',
+    adminVisitorsResetBtn: 'تصفير العداد',
+    adminVisitorsResetDone: 'تم تصفير عداد الزوار.',
     adminSubSignInPrompt:
       'سجّل الدخول بحساب Google المعتمد للمشرف لاستلام طلبات وشكاوى الزوار من جميع الأجهزة فوراً وإدارتها.',
     adminSubSignInBtn: 'تسجيل الدخول بـ Google',
@@ -614,26 +586,12 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     adminExportPreviewBtn: 'Preview Standalone Copy',
     adminExportNote: 'Keep the assets/images folder next to the HTML file when viewing offline.',
     adminExportDone: 'riyad-alkhabra.html downloaded.',
-    navBulbul: 'Mersal Al-Khabra',
-    bulbulKicker: 'Riyad Al-Khabra Visitor Advisor',
-    bulbulTitle: 'Mersal Al-Khabra',
-    bulbulSubtitle: 'Write any question or request about Riyad Al-Khabra — casually or formally — and Mersal Al-Khabra will gladly help.',
-    bulbulStatusReady: 'Ready to help',
-    bulbulWelcome:
-      'Warm welcome! I’m Mersal Al-Khabra, and I know Riyad Al-Khabra well — its districts, heritage village, Al-Naseryh Reserve, history, and notable figures. Ask me anything and I’ll be happy to help!',
-    bulbulPlaceholder: 'Ask Mersal Al-Khabra anything about Riyad Al-Khabra...',
-    bulbulSend: 'Send',
-    bulbulThinking: 'Mersal Al-Khabra is preparing your answer...',
-    bulbulClear: 'New chat',
-    bulbulErrorFallback: 'Unable to reach Mersal Al-Khabra right now. Please try again in a moment.',
-    bulbulFootnote: 'Mersal Al-Khabra answers using verified Riyad Al-Khabra facts and may not have live hours or prices.',
-    bulbulSug1: 'What are the top landmarks in Riyad Al-Khabra?',
-    bulbulSug2: 'Tell me about the notable figures',
-    bulbulSug3: 'Plan a one-day visit for me',
-    bulbulSug4: 'List all nine neighborhoods',
     servicesSending: 'Sending...',
     servicesErrSend: 'Could not send your request right now. Please check your connection and try again.',
     adminVisitorsLabel: 'Visitors',
+    adminVisitorsOwnerNote: 'Owner visits are excluded',
+    adminVisitorsResetBtn: 'Reset counter',
+    adminVisitorsResetDone: 'Visitor counter reset to 0.',
     adminSubSignInPrompt:
       'Sign in with the authorized admin Google account to receive and manage visitor submissions from all devices in real time.',
     adminSubSignInBtn: 'Sign in with Google',
@@ -819,26 +777,12 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     adminExportPreviewBtn: 'پیش نظارہ دیکھیں',
     adminExportNote: 'آف لائن دیکھنے کے لیے assets/images فولڈر ساتھ رکھیں۔',
     adminExportDone: 'HTML فائل ڈاؤن لوڈ ہو گئی۔',
-    navBulbul: 'مرسال الخبراء',
-    bulbulKicker: 'ریاض الخبراء سیاحوں کا مشیر',
-    bulbulTitle: 'مرسال الخبراء',
-    bulbulSubtitle: 'ریاض الخبراء کے بارے میں کوئی بھی سوال یا درخواست لکھیں — عام زبان میں یا رسمی انداز میں — مرسال الخبراء فوراً مدد کرے گا۔',
-    bulbulStatusReady: 'مدد کے لیے تیار',
-    bulbulWelcome:
-      'خوش آمدید! میں مرسال الخبراء ہوں اور ریاض الخبراء کو اچھی طرح جانتا ہوں — اس کے محلے، تاریخی مقامات، الناصریہ ریزرو، تاریخ اور مشہور شخصیات۔ جو چاہیں پوچھیں!',
-    bulbulPlaceholder: 'مرسال الخبراء سے ریاض الخبراء کے بارے میں کچھ بھی پوچھیں...',
-    bulbulSend: 'بھیجیں',
-    bulbulThinking: 'مرسال الخبراء آپ کے لیے جواب تیار کر رہا ہے...',
-    bulbulClear: 'نئی گفتگو',
-    bulbulErrorFallback: 'اس وقت مرسال الخبراء سے رابطہ نہیں ہو سکا، براہ کرم کچھ لمحوں بعد دوبارہ کوشش کریں۔',
-    bulbulFootnote: 'مرسال الخبراء مصدقہ معلومات کی بنیاد پر جواب دیتا ہے؛ تازہ ترین قیمتیں یا اوقات دستیاب نہیں ہو سکتے۔',
-    bulbulSug1: 'ریاض الخبراء کے مشہور مقامات کون سے ہیں؟',
-    bulbulSug2: 'نمایاں شخصیات کے بارے میں بتائیں',
-    bulbulSug3: 'ایک دن کے دورے کا منصوبہ بنائیں',
-    bulbulSug4: 'تمام محلوں کی فہرست بتائیں',
     servicesSending: 'بھیجا جا رہا ہے...',
     servicesErrSend: 'اس وقت درخواست نہیں بھیجی جا سکی۔ انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔',
     adminVisitorsLabel: 'زائرین کی تعداد',
+    adminVisitorsOwnerNote: 'مالک کے دورے شمار نہیں ہوتے',
+    adminVisitorsResetBtn: 'کاؤنٹر صفر کریں',
+    adminVisitorsResetDone: 'زائرین کا کاؤنٹر صفر کر دیا گیا۔',
     adminSubSignInPrompt:
       'تمام آلات سے آنے والی درخواستیں فوری طور پر دیکھنے اور سنبھالنے کے لیے مجاز Google اکاؤنٹ سے سائن ان کریں۔',
     adminSubSignInBtn: 'Google کے ذریعے سائن ان',
@@ -1024,26 +968,12 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     adminExportPreviewBtn: 'پیش‌نمایش نسخه مستقل',
     adminExportNote: 'برای مشاهده آفلاین، پوشه assets/images را کنار فایل نگه دارید.',
     adminExportDone: 'فایل HTML دانلود شد.',
-    navBulbul: 'مرسال الخبراء',
-    bulbulKicker: 'مشاور بازدیدکنندگان ریاض الخبراء',
-    bulbulTitle: 'مرسال الخبراء',
-    bulbulSubtitle: 'هر سؤال یا درخواستی درباره ریاض الخبراء دارید — خودمونی یا رسمی — بنویسید تا مرسال الخبراء فوراً کمکتان کند.',
-    bulbulStatusReady: 'آماده راهنمایی',
-    bulbulWelcome:
-      'خوش آمدید! من مرسال الخبراء هستم و ریاض الخبراء را خوب می‌شناسم — محله‌ها، جاذبه‌ها، منطقه الناصریه، تاریخ و شخصیت‌های برجسته‌اش. هر سؤالی دارید بپرسید!',
-    bulbulPlaceholder: 'هر چیزی درباره ریاض الخبراء از مرسال الخبراء بپرسید...',
-    bulbulSend: 'ارسال',
-    bulbulThinking: 'مرسال الخبراء در حال آماده کردن پاسخ شماست...',
-    bulbulClear: 'گفتگوی جدید',
-    bulbulErrorFallback: 'در حال حاضر امکان ارتباط با مرسال الخبراء نیست؛ لحظاتی دیگر دوباره تلاش کنید.',
-    bulbulFootnote: 'مرسال الخبراء بر اساس اطلاعات مستند ریاض الخبراء پاسخ می‌دهد و ممکن است ساعات یا قیمت لحظه‌ای نداشته باشد.',
-    bulbulSug1: 'مشهورترین جاذبه‌های ریاض الخبراء چیست؟',
-    bulbulSug2: 'شخصیت‌های برجسته را معرفی کن',
-    bulbulSug3: 'یک برنامه بازدید یک‌روزه بچین',
-    bulbulSug4: 'نام محله‌های ریاض الخبراء چیست؟',
     servicesSending: 'در حال ارسال...',
     servicesErrSend: 'ارسال درخواست انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.',
     adminVisitorsLabel: 'تعداد بازدیدکنندگان',
+    adminVisitorsOwnerNote: 'بازدیدهای مالک شمارش نمی‌شود',
+    adminVisitorsResetBtn: 'صفر کردن شمارنده',
+    adminVisitorsResetDone: 'شمارنده بازدیدکنندگان صفر شد.',
     adminSubSignInPrompt:
       'برای دریافت و مدیریت آنی درخواست‌های بازدیدکنندگان از تمام دستگاه‌ها، با حساب Google مدیر وارد شوید.',
     adminSubSignInBtn: 'ورود با Google',

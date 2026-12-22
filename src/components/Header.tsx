@@ -18,7 +18,6 @@ export function Header({ t, lang, onChangeLang, onOpenTeam }: HeaderProps) {
     { href: '#figures', label: t.navFigures },
     { href: '#neighborhoods', label: t.navNeighborhoods },
     { href: '#history', label: t.navHistory },
-    { href: '#bulbul', label: t.navBulbul },
   ];
 
   return (
