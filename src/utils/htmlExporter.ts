@@ -1243,6 +1243,14 @@ export function generateStandaloneHtml(
     async function askBulbul(text) {
       if (!text || bulbulLoading) return;
       bulbulMessages.push({ role: 'user', text: text });
+      if (window.location.protocol === 'file:') {
+        const offlineMsg = currentLang === 'ar'
+          ? 'يعمل مرسال الخبراء عبر رابط الموقع المنشور مباشرةً على المتصفح (لا يعمل عند فتح ملف HTML بدون خادم).'
+          : 'Mersal Al-Khabra requires the live published site URL to reply (it cannot call the server when opened as a local file).';
+        bulbulMessages.push({ role: 'assistant', text: offlineMsg });
+        renderBulbulMessages();
+        return;
+      }
       bulbulLoading = true;
       document.getElementById('bulbul-avatar').classList.add('thinking');
       document.getElementById('bulbul-status').textContent = t('bulbulThinking');

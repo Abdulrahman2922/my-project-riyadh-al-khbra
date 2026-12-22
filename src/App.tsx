@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,6 +21,7 @@ import { ServicesSection } from './components/ServicesSection';
 import { TeamModal } from './components/TeamModal';
 import { VideoSection } from './components/VideoSection';
 import { DEFAULT_ARTICLES } from './data/siteData';
+import { ADMIN_EMAIL, auth, googleProvider } from './firebase';
 import {
   LOCALIZED_CULTURE_HIGHLIGHTS,
   LOCALIZED_DEFAULT_ARTICLES,
@@ -44,7 +46,14 @@ import {
   TimelineEvent,
   VideoItem,
 } from './types/content';
-import { loadSubmissions, saveSubmissions } from './utils/complaints';
+import {
+  CreateSubmissionInput,
+  createSubmission,
+  deleteSubmission,
+  subscribeSubmissions,
+  updateSubmissionStatus,
+} from './utils/submissionsService';
+import { recordVisitOnce, subscribeVisitorCount } from './utils/visitorStats';
 import {
   fetchFromSheetOrFallback,
   loadLocalArticles,
@@ -133,7 +142,14 @@ export default function App() {
     lastSyncedAt: null,
     errorMessage: null,
   }));
-  const [submissions, setSubmissions] = useState<ServiceSubmission[]>(() => loadSubmissions());
+  const [submissions, setSubmissions] = useState<ServiceSubmission[]>([]);
+  const [submissionsError, setSubmissionsError] = useState<string | null>(null);
+  const [visitorCount, setVisitorCount] = useState<number | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const isFirebaseAdmin = Boolean(
+    authUser && authUser.emailVerified && authUser.email === ADMIN_EMAIL
+  );
   const [loadingNews, setLoadingNews] = useState<boolean>(false);
 
   const [selectedCategory, setSelectedCategory] = useState<'الكل' | ArticleCategory>('الكل');
@@ -141,6 +157,38 @@ export default function App() {
   const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [teamOpen, setTeamOpen] = useState(false);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setAuthUser(user);
+      setAuthReady(true);
+    });
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    void recordVisitOnce();
+    const unsub = subscribeVisitorCount((count) => setVisitorCount(count));
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (!authReady || !isFirebaseAdmin) {
+      setSubmissions([]);
+      setSubmissionsError(null);
+      return;
+    }
+    const unsub = subscribeSubmissions(
+      (rows) => {
+        setSubmissions(rows);
+        setSubmissionsError(null);
+      },
+      () => {
+        setSubmissionsError(t.adminSubSyncError);
+      }
+    );
+    return unsub;
+  }, [authReady, isFirebaseAdmin, t.adminSubSyncError]);
 
   useEffect(() => {
     const initialSheetUrl = loadSheetUrl();
@@ -283,28 +331,24 @@ export default function App() {
     }
   };
 
-  const handleAddSubmission = (submission: ServiceSubmission) => {
-    setSubmissions((prev) => {
-      const next = [submission, ...prev];
-      saveSubmissions(next);
-      return next;
-    });
+  const handleAddSubmission = async (input: CreateSubmissionInput): Promise<ServiceSubmission> => {
+    return createSubmission(input);
   };
 
-  const handleUpdateSubmissionStatus = (id: string, status: ServiceRequestStatus) => {
-    setSubmissions((prev) => {
-      const next = prev.map((s) => (s.id === id ? { ...s, status } : s));
-      saveSubmissions(next);
-      return next;
-    });
+  const handleUpdateSubmissionStatus = async (id: string, status: ServiceRequestStatus) => {
+    await updateSubmissionStatus(id, status);
   };
 
-  const handleDeleteSubmission = (id: string) => {
-    setSubmissions((prev) => {
-      const next = prev.filter((s) => s.id !== id);
-      saveSubmissions(next);
-      return next;
-    });
+  const handleDeleteSubmission = async (id: string) => {
+    await deleteSubmission(id);
+  };
+
+  const handleAdminSignIn = async () => {
+    await signInWithPopup(auth, googleProvider);
+  };
+
+  const handleAdminSignOut = async () => {
+    await signOut(auth);
   };
 
   return (
@@ -958,6 +1002,12 @@ export default function App() {
         t={t}
         lang={lang}
         dataState={dataState}
+        visitorCount={visitorCount}
+        authUser={authUser}
+        isFirebaseAdmin={isFirebaseAdmin}
+        submissionsError={submissionsError}
+        onAdminSignIn={handleAdminSignIn}
+        onAdminSignOut={handleAdminSignOut}
         submissions={submissions}
         landmarks={landmarks}
         figures={figures}

@@ -3,8 +3,10 @@ import { CheckCircle2, RotateCcw, Star } from 'lucide-react';
 import { TranslationDict } from '../i18n/translations';
 import { ServiceRequestType, ServiceSubmission } from '../types/content';
 
+import { CreateSubmissionInput } from '../utils/submissionsService';
+
 interface ServicesSectionProps {
-  onAddSubmission: (submission: ServiceSubmission) => void;
+  onAddSubmission: (input: CreateSubmissionInput) => Promise<ServiceSubmission>;
   t: TranslationDict;
 }
 
@@ -19,6 +21,7 @@ export function ServicesSection({ onAddSubmission, t }: ServicesSectionProps) {
   const [rating, setRating] = useState<number>(5);
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submittedItem, setSubmittedItem] = useState<ServiceSubmission | null>(null);
 
   const typeLabel = (val: ServiceRequestType) => {
@@ -43,10 +46,11 @@ export function ServicesSection({ onAddSubmission, t }: ServicesSectionProps) {
     return t.rating5;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const cleanSubject = subject.trim();
-    const cleanDetails = details.trim();
+    if (submitting) return;
+    const cleanSubject = subject.trim().slice(0, 160);
+    const cleanDetails = details.trim().slice(0, 2000);
     if (cleanSubject.length < 3) {
       setError(t.servicesErrSubject);
       return;
@@ -56,22 +60,26 @@ export function ServicesSection({ onAddSubmission, t }: ServicesSectionProps) {
       return;
     }
 
-    const entry: ServiceSubmission = {
-      id: `req-${Date.now()}`,
-      type,
-      subject: cleanSubject,
-      details: cleanDetails,
-      senderRole,
-      rating,
-      createdAt: new Date().toISOString(),
-      status: 'جديد',
-    };
-
-    onAddSubmission(entry);
-    setSubmittedItem(entry);
-    setSubject('');
-    setDetails('');
+    setSubmitting(true);
     setError('');
+    setSubmittedItem(null);
+    try {
+      const saved = await onAddSubmission({
+        type,
+        subject: cleanSubject,
+        details: cleanDetails,
+        senderRole,
+        rating,
+      });
+      setSubmittedItem(saved);
+      setSubject('');
+      setDetails('');
+      setRating(5);
+    } catch {
+      setError(t.servicesErrSend);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -171,6 +179,7 @@ export function ServicesSection({ onAddSubmission, t }: ServicesSectionProps) {
                   <input
                     id="srv-subject"
                     type="text"
+                    maxLength={160}
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder={t.servicesSubjectPlaceholder}
@@ -189,6 +198,7 @@ export function ServicesSection({ onAddSubmission, t }: ServicesSectionProps) {
                   <textarea
                     id="srv-details"
                     rows={4}
+                    maxLength={2000}
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder={t.servicesDetailsPlaceholder}
@@ -248,9 +258,10 @@ export function ServicesSection({ onAddSubmission, t }: ServicesSectionProps) {
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 text-sm font-semibold text-white bg-[#1B4332] hover:bg-[#143325] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                    disabled={submitting}
+                    className="px-5 py-2.5 text-sm font-semibold text-white bg-[#1B4332] hover:bg-[#143325] disabled:opacity-60 rounded-md transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    {t.servicesSubmit}
+                    {submitting ? t.servicesSending : t.servicesSubmit}
                   </button>
                   <button
                     type="button"

@@ -91,28 +91,41 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
     setErrorMsg(null);
     setLoading(true);
 
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 25000);
+    const callApi = async () => {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 25000);
+      try {
+        const apiMessages = nextHistory
+          .filter((m) => m.id !== 'welcome')
+          .map((m) => ({ role: m.role, text: m.text }));
+
+        const res = await fetch('/api/bulbul/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: apiMessages, lang }),
+          signal: controller.signal,
+        });
+
+        const contentType = res.headers.get('content-type') || '';
+        const data = contentType.includes('application/json')
+          ? ((await res.json().catch(() => ({}))) as { reply?: string; error?: string })
+          : {};
+
+        return { ok: res.ok && Boolean(data.reply), status: res.status, data };
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    };
 
     try {
-      const apiMessages = nextHistory
-        .filter((m) => m.id !== 'welcome')
-        .map((m) => ({ role: m.role, text: m.text }));
+      let result = await callApi();
+      if (!result.ok && (result.status === 0 || result.status >= 500 || result.status === 429)) {
+        await new Promise((r) => window.setTimeout(r, 450));
+        result = await callApi();
+      }
 
-      const res = await fetch('/api/bulbul/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: apiMessages, lang }),
-        signal: controller.signal,
-      });
-
-      const contentType = res.headers.get('content-type') || '';
-      const data = contentType.includes('application/json')
-        ? ((await res.json().catch(() => ({}))) as { reply?: string; error?: string })
-        : {};
-
-      if (!res.ok || !data.reply) {
-        throw new Error(data.error || t.bulbulErrorFallback);
+      if (!result.ok || !result.data.reply) {
+        throw new Error(result.data.error || t.bulbulErrorFallback);
       }
 
       setMessages((prev) => [
@@ -120,20 +133,20 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
         {
           id: `fa-${Date.now()}`,
           role: 'assistant',
-          text: data.reply as string,
+          text: result.data.reply as string,
         },
       ]);
     } catch (err) {
       const isAbort = err instanceof Error && err.name === 'AbortError';
+      const isNetwork = err instanceof TypeError;
       setErrorMsg(
-        isAbort
+        isAbort || isNetwork
           ? t.bulbulErrorFallback
           : err instanceof Error && err.message
             ? err.message
             : t.bulbulErrorFallback
       );
     } finally {
-      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };

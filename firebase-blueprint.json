@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "SiteStat": {
+      "title": "SiteStat",
+      "description": "Aggregate site analytics counters such as total visitor count (no PII).",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Monotonically incrementing total visit count."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last recorded visit."
+        }
+      },
+      "required": ["count", "updatedAt"]
+    },
+    "ServiceSubmission": {
+      "title": "ServiceSubmission",
+      "description": "A request, complaint, suggestion, or inquiry submitted by any visitor from the Services section.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["شكوى", "طلب خدمة", "اقتراح", "استفسار"],
+          "maxLength": 30,
+          "description": "Category of the submitted request."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Short subject line for the submission."
+        },
+        "details": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Full text details of the submission."
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["مقيم في المحافظة", "زائر", "طالب", "معلم"],
+          "maxLength": 40,
+          "description": "Self-selected role of the submitter."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Experience rating from 1 to 5."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["جديد", "تمت المراجعة", "مكتمل"],
+          "maxLength": 30,
+          "description": "Moderation workflow status managed by admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the submission was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the most recent status update."
+        }
+      },
+      "required": ["type", "subject", "details", "senderRole", "rating", "status", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted server-managed admin allowlist document.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the user has admin access."
+        }
+      },
+      "required": ["enabled"]
+    }
+  },
+  "firestore": {
+    "/site_stats/{statId}": {
+      "schema": { "$ref": "SiteStat" },
+      "description": "Aggregate visitor statistics document (/site_stats/visitors)."
+    },
+    "/service_submissions/{submissionId}": {
+      "schema": { "$ref": "ServiceSubmission" },
+      "description": "Real-time service requests, complaints, suggestions, and ratings submitted by any visitor."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Trusted admin allowlist records."
+    }
+  }
+}

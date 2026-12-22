@@ -13,8 +13,10 @@ import {
   Trash2,
   TriangleAlert,
   Upload,
+  Users,
   X,
 } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import { GOOGLE_SHEETS_CSV_TEMPLATE } from '../data/siteData';
 import { LangCode, TranslationDict } from '../i18n/translations';
 import {
@@ -40,6 +42,12 @@ interface AdminModalProps {
   t: TranslationDict;
   lang: LangCode;
   dataState: DataSourceState;
+  visitorCount: number | null;
+  authUser: User | null;
+  isFirebaseAdmin: boolean;
+  submissionsError: string | null;
+  onAdminSignIn: () => Promise<void>;
+  onAdminSignOut: () => Promise<void>;
   submissions: ServiceSubmission[];
   landmarks: LandmarkItem[];
   figures: NotableFigure[];
@@ -53,8 +61,8 @@ interface AdminModalProps {
   onResetLocal: () => void;
   onSyncSheet: (sheetUrl: string, simulateFailure?: boolean) => Promise<void>;
   onImportArticles: (articles: NewsArticle[]) => void;
-  onUpdateSubmissionStatus: (id: string, status: ServiceRequestStatus) => void;
-  onDeleteSubmission: (id: string) => void;
+  onUpdateSubmissionStatus: (id: string, status: ServiceRequestStatus) => Promise<void>;
+  onDeleteSubmission: (id: string) => Promise<void>;
   onSaveLandmarks: (next: LandmarkItem[]) => void;
   onSaveFigures: (next: NotableFigure[]) => void;
   onSaveNeighborhoods: (next: NeighborhoodItem[]) => void;
@@ -82,6 +90,12 @@ export function AdminModal({
   t,
   lang,
   dataState,
+  visitorCount,
+  authUser,
+  isFirebaseAdmin,
+  submissionsError,
+  onAdminSignIn,
+  onAdminSignOut,
   submissions,
   landmarks,
   figures,
@@ -135,6 +149,8 @@ export function AdminModal({
   const [sourceFeedback, setSourceFeedback] = useState('');
   const [exportFeedback, setExportFeedback] = useState('');
   const [subFilter, setSubFilter] = useState<'الكل' | ServiceRequestStatus>('الكل');
+  const [signingIn, setSigningIn] = useState(false);
+  const [subActionError, setSubActionError] = useState('');
 
   useEffect(() => {
     setSheetUrlInput(dataState.sheetUrl);
@@ -354,6 +370,15 @@ export function AdminModal({
 
           <div className="flex items-center gap-2">
             {unlocked && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F8F7F4] border border-[#DFDAD0] text-xs">
+                <Users className="w-3.5 h-3.5 text-[#1B4332]" aria-hidden="true" />
+                <span className="text-[#5C574F]">{t.adminVisitorsLabel}:</span>
+                <strong className="font-display text-sm font-bold text-[#1A1816] tabular-nums">
+                  {visitorCount === null ? '—' : visitorCount.toLocaleString(lang === 'ar' ? 'ar-SA' : 'en-US')}
+                </strong>
+              </div>
+            )}
+            {unlocked && (
               <button
                 type="button"
                 onClick={handleLock}
@@ -434,7 +459,7 @@ export function AdminModal({
                   ['timeline', t.navHistory],
                   ['videos', lang === 'ar' ? 'المرئيات' : lang === 'ur' ? 'ویڈیوز' : lang === 'fa' ? 'ویدیوها' : 'Videos'],
                   ['hero', lang === 'ar' ? 'الواجهة' : lang === 'ur' ? 'مرکزی صفحہ' : lang === 'fa' ? 'صفحه اول' : 'Hero'],
-                  ['submissions', `${t.adminTabSubmissions} (${submissions.length})`],
+                  ['submissions', isFirebaseAdmin ? `${t.adminTabSubmissions} (${submissions.length})` : t.adminTabSubmissions],
                   ['source', t.adminTabSource],
                   ['export', t.adminTabExport],
                 ] as const
@@ -718,131 +743,215 @@ export function AdminModal({
                     ).toFixed(1)
                   : '—';
 
+              const handleGoogleSignIn = async () => {
+                setSigningIn(true);
+                setSubActionError('');
+                try {
+                  await onAdminSignIn();
+                } catch {
+                  setSubActionError(t.adminSubSyncError);
+                } finally {
+                  setSigningIn(false);
+                }
+              };
+
+              const handleStatusClick = async (id: string, status: ServiceRequestStatus) => {
+                setSubActionError('');
+                try {
+                  await onUpdateSubmissionStatus(id, status);
+                } catch {
+                  setSubActionError(t.adminSubSyncError);
+                }
+              };
+
+              const handleDeleteClick = async (id: string) => {
+                setSubActionError('');
+                try {
+                  await onDeleteSubmission(id);
+                } catch {
+                  setSubActionError(t.adminSubSyncError);
+                }
+              };
+
               return (
                 <div className="p-6 space-y-6">
-                  <div>
-                    <h3 className="font-display text-2xl font-bold text-[#1A1816] mb-1">
-                      {t.adminSubHeading}
-                    </h3>
-                    <p className="text-sm text-[#5C574F]">{t.adminSubDesc}</p>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-2xl font-bold text-[#1A1816] mb-1">
+                        {t.adminSubHeading}
+                      </h3>
+                      <p className="text-sm text-[#5C574F]">{t.adminSubDesc}</p>
+                    </div>
+                    {authUser && (
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="text-[#1B4332] font-medium">
+                          {isFirebaseAdmin ? `${t.adminSubLiveConnected} · ` : ''}
+                          {authUser.email}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onAdminSignOut()}
+                          className="px-2.5 py-1 border border-[#DFDAD0] rounded-md text-[#5C574F] hover:text-[#1A1816] cursor-pointer"
+                        >
+                          {t.adminSubSignOutBtn}
+                        </button>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-3 border border-[#DFDAD0] rounded-lg bg-[#F8F7F4]">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#DFDAD0] rounded-lg bg-[#F8F7F4]">
                     <div className="p-4 border-s border-[#DFDAD0] first:border-s-0">
+                      <p className="font-display text-2xl font-bold text-[#1B4332] tabular-nums">
+                        {visitorCount === null ? '—' : visitorCount.toLocaleString(lang === 'ar' ? 'ar-SA' : 'en-US')}
+                      </p>
+                      <p className="text-xs text-[#5C574F]">{t.adminVisitorsLabel}</p>
+                    </div>
+                    <div className="p-4 border-s border-[#DFDAD0]">
                       <p className="font-display text-2xl font-bold text-[#1A1816] tabular-nums">
-                        {submissions.length}
+                        {isFirebaseAdmin ? submissions.length : '—'}
                       </p>
                       <p className="text-xs text-[#5C574F]">{t.adminSubTotal}</p>
                     </div>
-                    <div className="p-4 border-s border-[#DFDAD0]">
+                    <div className="p-4 border-t sm:border-t-0 sm:border-s border-[#DFDAD0]">
                       <p className="font-display text-2xl font-bold text-[#991B1B] tabular-nums">
-                        {newCount}
+                        {isFirebaseAdmin ? newCount : '—'}
                       </p>
                       <p className="text-xs text-[#5C574F]">{t.adminSubNew}</p>
                     </div>
-                    <div className="p-4 border-s border-[#DFDAD0]">
+                    <div className="p-4 border-t sm:border-t-0 border-s border-[#DFDAD0]">
                       <p className="font-display text-2xl font-bold text-[#1B4332] tabular-nums flex items-center gap-1.5">
-                        <span>{avgRating}</span>
+                        <span>{isFirebaseAdmin ? avgRating : '—'}</span>
                         <Star className="w-4 h-4 fill-[#D97706] text-[#D97706]" aria-hidden="true" />
                       </p>
                       <p className="text-xs text-[#5C574F]">{t.adminSubAvg}</p>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F8F7F4] border border-[#DFDAD0] rounded-lg w-fit">
-                    {(['الكل', 'جديد', 'تمت المراجعة', 'مكتمل'] as const).map((status) => (
-                      <button
-                        key={status}
-                        type="button"
-                        onClick={() => setSubFilter(status)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                          subFilter === status
-                            ? 'bg-[#FFFFFF] text-[#1A1816] shadow-xs'
-                            : 'text-[#5C574F] hover:text-[#1A1816]'
-                        }`}
-                      >
-                        {statusLabel(status)}
-                      </button>
-                    ))}
-                  </div>
-
-                  {filteredSubs.length === 0 ? (
-                    <div className="py-12 text-center border border-[#DFDAD0] rounded-lg bg-[#F8F7F4] text-sm text-[#5C574F]">
-                      {t.adminSubEmpty}
+                  {!isFirebaseAdmin ? (
+                    <div className="p-6 rounded-lg border border-[#DFDAD0] bg-[#F8F7F4] space-y-4">
+                      <p className="text-sm text-[#1A1816] leading-relaxed">
+                        {authUser ? t.adminSubWrongAccount : t.adminSubSignInPrompt}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          disabled={signingIn}
+                          onClick={handleGoogleSignIn}
+                          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#1B4332] hover:bg-[#143325] disabled:opacity-60 rounded-md cursor-pointer"
+                        >
+                          <span>{signingIn ? t.adminVerifying : t.adminSubSignInBtn}</span>
+                        </button>
+                      </div>
+                      {subActionError && (
+                        <p role="alert" className="text-xs font-medium text-[#991B1B]">
+                          {subActionError}
+                        </p>
+                      )}
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#DFDAD0] border-t border-b border-[#DFDAD0]">
-                      {filteredSubs.map((sub) => (
-                        <div key={sub.id} className="py-4 space-y-2.5">
-                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                            <div>
-                              <p className="text-xs text-[#5C574F] tabular-nums">
-                                <span className="font-semibold text-[#8A6035]">
-                                  {reqTypeLabel(sub.type)}
-                                </span>
-                                <span aria-hidden="true"> · </span>
-                                <span>{roleLabel(sub.senderRole)}</span>
-                                <span aria-hidden="true"> · </span>
-                                <span>{formatDate(sub.createdAt)}</span>
-                                <span aria-hidden="true"> · </span>
-                                <span className="font-medium text-[#1A1816]">
-                                  {statusLabel(sub.status)}
-                                </span>
-                              </p>
-                              <h4 className="text-base font-bold text-[#1A1816] mt-1">
-                                {sub.subject}
-                              </h4>
-                            </div>
+                    <>
+                      {(submissionsError || subActionError) && (
+                        <p role="alert" className="text-xs font-medium text-[#991B1B]">
+                          {subActionError || submissionsError}
+                        </p>
+                      )}
 
-                            <div className="flex items-center gap-0.5 shrink-0">
-                              {[1, 2, 3, 4, 5].map((n) => (
-                                <Star
-                                  key={n}
-                                  className={`w-4 h-4 ${
-                                    n <= sub.rating
-                                      ? 'fill-[#D97706] text-[#D97706]'
-                                      : 'fill-transparent text-[#D6D3D1]'
-                                  }`}
-                                  aria-hidden="true"
-                                />
-                              ))}
-                            </div>
-                          </div>
+                      <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F8F7F4] border border-[#DFDAD0] rounded-lg w-fit">
+                        {(['الكل', 'جديد', 'تمت المراجعة', 'مكتمل'] as const).map((status) => (
+                          <button
+                            key={status}
+                            type="button"
+                            onClick={() => setSubFilter(status)}
+                            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                              subFilter === status
+                                ? 'bg-[#FFFFFF] text-[#1A1816] shadow-xs'
+                                : 'text-[#5C574F] hover:text-[#1A1816]'
+                            }`}
+                          >
+                            {statusLabel(status)}
+                          </button>
+                        ))}
+                      </div>
 
-                          <p className="text-sm text-[#5C574F] leading-relaxed">{sub.details}</p>
-
-                          <div className="flex flex-wrap items-center gap-2 pt-1">
-                            {sub.status !== 'تمت المراجعة' && (
-                              <button
-                                type="button"
-                                onClick={() => onUpdateSubmissionStatus(sub.id, 'تمت المراجعة')}
-                                className="px-3 py-1.5 text-xs font-medium text-[#1A1816] border border-[#DFDAD0] hover:bg-[#EFECE5] rounded-md cursor-pointer"
-                              >
-                                {t.adminSubMarkReviewed}
-                              </button>
-                            )}
-                            {sub.status !== 'مكتمل' && (
-                              <button
-                                type="button"
-                                onClick={() => onUpdateSubmissionStatus(sub.id, 'مكتمل')}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#1B4332] border border-[#1B4332]/40 hover:bg-[#E8F0EB] rounded-md cursor-pointer"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>{t.adminSubMarkDone}</span>
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => onDeleteSubmission(sub.id)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#991B1B] border border-[#FECACA] hover:bg-[#FEF2F2] rounded-md cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>{t.adminDelete}</span>
-                            </button>
-                          </div>
+                      {filteredSubs.length === 0 ? (
+                        <div className="py-12 text-center border border-[#DFDAD0] rounded-lg bg-[#F8F7F4] text-sm text-[#5C574F]">
+                          {t.adminSubEmpty}
                         </div>
-                      ))}
-                    </div>
+                      ) : (
+                        <div className="divide-y divide-[#DFDAD0] border-t border-b border-[#DFDAD0]">
+                          {filteredSubs.map((sub) => (
+                            <div key={sub.id} className="py-4 space-y-2.5">
+                              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                                <div>
+                                  <p className="text-xs text-[#5C574F] tabular-nums">
+                                    <span className="font-semibold text-[#8A6035]">
+                                      {reqTypeLabel(sub.type)}
+                                    </span>
+                                    <span aria-hidden="true"> · </span>
+                                    <span>{roleLabel(sub.senderRole)}</span>
+                                    <span aria-hidden="true"> · </span>
+                                    <span>{formatDate(sub.createdAt)}</span>
+                                    <span aria-hidden="true"> · </span>
+                                    <span className="font-medium text-[#1A1816]">
+                                      {statusLabel(sub.status)}
+                                    </span>
+                                  </p>
+                                  <h4 className="text-base font-bold text-[#1A1816] mt-1">
+                                    {sub.subject}
+                                  </h4>
+                                </div>
+
+                                <div className="flex items-center gap-0.5 shrink-0">
+                                  {[1, 2, 3, 4, 5].map((n) => (
+                                    <Star
+                                      key={n}
+                                      className={`w-4 h-4 ${
+                                        n <= sub.rating
+                                          ? 'fill-[#D97706] text-[#D97706]'
+                                          : 'fill-transparent text-[#D6D3D1]'
+                                      }`}
+                                      aria-hidden="true"
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+
+                              <p className="text-sm text-[#5C574F] leading-relaxed">{sub.details}</p>
+
+                              <div className="flex flex-wrap items-center gap-2 pt-1">
+                                {sub.status !== 'تمت المراجعة' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleStatusClick(sub.id, 'تمت المراجعة')}
+                                    className="px-3 py-1.5 text-xs font-medium text-[#1A1816] border border-[#DFDAD0] hover:bg-[#EFECE5] rounded-md cursor-pointer"
+                                  >
+                                    {t.adminSubMarkReviewed}
+                                  </button>
+                                )}
+                                {sub.status !== 'مكتمل' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleStatusClick(sub.id, 'مكتمل')}
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#1B4332] border border-[#1B4332]/40 hover:bg-[#E8F0EB] rounded-md cursor-pointer"
+                                  >
+                                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>{t.adminSubMarkDone}</span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteClick(sub.id)}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#991B1B] border border-[#FECACA] hover:bg-[#FEF2F2] rounded-md cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                  <span>{t.adminDelete}</span>
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               );

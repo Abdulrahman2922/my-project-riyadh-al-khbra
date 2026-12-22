@@ -210,6 +210,15 @@ export interface TranslationDict {
   bulbulSug2: string;
   bulbulSug3: string;
   bulbulSug4: string;
+  servicesSending: string;
+  servicesErrSend: string;
+  adminVisitorsLabel: string;
+  adminSubSignInPrompt: string;
+  adminSubSignInBtn: string;
+  adminSubSignOutBtn: string;
+  adminSubWrongAccount: string;
+  adminSubSyncError: string;
+  adminSubLiveConnected: string;
 }
 
 export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
@@ -292,7 +301,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       'أرسل شكوى أو طلب خدمة أو اقتراحاً مع تقييم تجربتك، وسيظهر مباشرة في لوحة الإدارة فور الإرسال.',
     servicesPrivacyTitle: 'تنويه الخصوصية',
     servicesPrivacyText:
-      'تُحفظ الطلبات محلياً لعرضها مباشرة في لوحة الإدارة. يُنصح بعدم إدخال أرقام هوية أو هواتف شخصية.',
+      'تُرسل الطلبات مباشرةً إلى لوحة الإدارة لعرضها فوراً من أي جهاز. يُنصح بعدم إدخال أرقام هوية أو هواتف شخصية.',
     servicesLegend: 'نموذج الخدمات والشكاوى وتقييم التجربة',
     servicesTypeLabel: 'نوع الطلب',
     servicesRoleLabel: 'الصفة',
@@ -303,7 +312,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     servicesRatingLabel: 'قيّم تجربتك في الموقع',
     servicesSubmit: 'إرسال الطلب إلى لوحة الإدارة',
     servicesReset: 'مسح الحقول',
-    servicesSuccess: 'تم استلام طلبك وإرساله مباشرة إلى تبويب «الشكاوى والتقييمات» في لوحة الإدارة.',
+    servicesSuccess: 'تم إرسال طلبك بنجاح ووصل فوراً إلى لوحة الإدارة.',
     servicesErrSubject: 'يرجى كتابة موضوع مختصر لا يقل عن 3 أحرف.',
     servicesErrDetails: 'يرجى توضيح التفاصيل بما لا يقل عن 10 أحرف.',
     reqComplaint: 'شكوى',
@@ -412,6 +421,16 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     bulbulSug2: 'عطني أبرز الشخصيات وأعمالهم',
     bulbulSug3: 'رتّب لي خطة زيارة ليوم واحد',
     bulbulSug4: 'وش هي أحياء رياض الخبراء؟',
+    servicesSending: 'جارٍ الإرسال...',
+    servicesErrSend: 'تعذّر إرسال الطلب الآن. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.',
+    adminVisitorsLabel: 'عدد الزوار',
+    adminSubSignInPrompt:
+      'سجّل الدخول بحساب Google المعتمد للمشرف لاستلام طلبات وشكاوى الزوار من جميع الأجهزة فوراً وإدارتها.',
+    adminSubSignInBtn: 'تسجيل الدخول بـ Google',
+    adminSubSignOutBtn: 'تسجيل الخروج',
+    adminSubWrongAccount: 'هذا الحساب غير مصرح له بعرض الطلبات. يرجى تسجيل الدخول بحساب المشرف المعتمد.',
+    adminSubSyncError: 'تعذّر تحميل الطلبات حالياً. يرجى المحاولة مرة أخرى.',
+    adminSubLiveConnected: 'متصل مباشرةً',
   },
   en: {
     siteName: 'Riyad Al-Khabra',
@@ -492,7 +511,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
       'Send a complaint, service request, or suggestion with a rating — it appears immediately in the Admin Panel.',
     servicesPrivacyTitle: 'Privacy Notice',
     servicesPrivacyText:
-      'Entries are stored locally to display immediately inside the Admin Panel. Please do not enter personal ID or phone numbers.',
+      'Entries are sent directly to the Admin Panel so you receive them instantly from any device. Please do not enter personal ID or phone numbers.',
     servicesLegend: 'Services, Complaints & Rating Form',
     servicesTypeLabel: 'Request Type',
     servicesRoleLabel: 'Role',
@@ -503,7 +522,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     servicesRatingLabel: 'Rate Your Experience',
     servicesSubmit: 'Send to Admin Panel',
     servicesReset: 'Clear Fields',
-    servicesSuccess: 'Your submission was delivered directly to the Complaints & Ratings tab in Admin Panel.',
+    servicesSuccess: 'Your submission was sent successfully and delivered instantly to the Admin Panel.',
     servicesErrSubject: 'Please enter a subject of at least 3 characters.',
     servicesErrDetails: 'Please enter details of at least 10 characters.',
     reqComplaint: 'Complaint',
@@ -612,6 +631,16 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     bulbulSug2: 'Tell me about the notable figures',
     bulbulSug3: 'Plan a one-day visit for me',
     bulbulSug4: 'List all nine neighborhoods',
+    servicesSending: 'Sending...',
+    servicesErrSend: 'Could not send your request right now. Please check your connection and try again.',
+    adminVisitorsLabel: 'Visitors',
+    adminSubSignInPrompt:
+      'Sign in with the authorized admin Google account to receive and manage visitor submissions from all devices in real time.',
+    adminSubSignInBtn: 'Sign in with Google',
+    adminSubSignOutBtn: 'Sign out',
+    adminSubWrongAccount: 'This account is not authorized to view submissions. Please sign in with the admin account.',
+    adminSubSyncError: 'Could not load submissions right now. Please try again.',
+    adminSubLiveConnected: 'Live sync active',
   },
   ur: {
     siteName: 'ریاض الخبراء',
@@ -687,7 +716,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     servicesTitle: 'درخواست، شکایت اور درجہ بندی',
     servicesSubtitle: 'آپ کی شکایت یا درخواست فوراً ایڈمن پینل میں موصول ہو جاتی ہے۔',
     servicesPrivacyTitle: 'پرائیویسی نوٹ',
-    servicesPrivacyText: 'درخواستیں مقامی طور پر محفوظ ہوتی ہیں۔ ذاتی فون یا شناختی نمبر درج نہ کریں۔',
+    servicesPrivacyText: 'درخواستیں براہِ راست ایڈمن پینل کو بھیجی جاتی ہیں تاکہ ہر ڈیوائس سے فوراً موصول ہوں۔ ذاتی فون یا شناختی نمبر درج نہ کریں۔',
     servicesLegend: 'خدمات اور شکایت فارم',
     servicesTypeLabel: 'قسم',
     servicesRoleLabel: 'حیثیت',
@@ -698,7 +727,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     servicesRatingLabel: 'اپنے تجربے کو ریٹ کریں',
     servicesSubmit: 'ایڈمن پینل کو بھیجیں',
     servicesReset: 'صاف کریں',
-    servicesSuccess: 'آپ کی درخواست براہ راست ایڈمن پینل کو موصول ہو گئی ہے۔',
+    servicesSuccess: 'آپ کی درخواست کامیابی سے ایڈمن پینل کو موصول ہو گئی ہے۔',
     servicesErrSubject: 'براہ کرم کم از کم 3 حروف کا عنوان لکھیں۔',
     servicesErrDetails: 'براہ کرم کم از کم 10 حروف کی تفصیل لکھیں۔',
     reqComplaint: 'شکایت',
@@ -807,6 +836,16 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     bulbulSug2: 'نمایاں شخصیات کے بارے میں بتائیں',
     bulbulSug3: 'ایک دن کے دورے کا منصوبہ بنائیں',
     bulbulSug4: 'تمام محلوں کی فہرست بتائیں',
+    servicesSending: 'بھیجا جا رہا ہے...',
+    servicesErrSend: 'اس وقت درخواست نہیں بھیجی جا سکی۔ انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔',
+    adminVisitorsLabel: 'زائرین کی تعداد',
+    adminSubSignInPrompt:
+      'تمام آلات سے آنے والی درخواستیں فوری طور پر دیکھنے اور سنبھالنے کے لیے مجاز Google اکاؤنٹ سے سائن ان کریں۔',
+    adminSubSignInBtn: 'Google کے ذریعے سائن ان',
+    adminSubSignOutBtn: 'سائن آؤٹ',
+    adminSubWrongAccount: 'یہ اکاؤنٹ درخواستیں دیکھنے کا مجاز نہیں ہے۔ براہ کرم ایڈمن اکاؤنٹ سے سائن ان کریں۔',
+    adminSubSyncError: 'اس وقت درخواستیں لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔',
+    adminSubLiveConnected: 'براہ راست منسلک',
   },
   fa: {
     siteName: 'ریاض الخبراء',
@@ -882,7 +921,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     servicesTitle: 'ثبت درخواست، شکایت و امتیازدهی',
     servicesSubtitle: 'درخواست یا شکایت شما فوراً به پنل مدیریت ارسال می‌شود.',
     servicesPrivacyTitle: 'اطلاعیه حریم خصوصی',
-    servicesPrivacyText: 'درخواست‌ها به‌صورت محلی ذخیره می‌شوند. از وارد کردن شماره تماس یا شناسه شخصی خودداری کنید.',
+    servicesPrivacyText: 'درخواست‌ها مستقیماً به پنل مدیریت ارسال می‌شوند تا از هر دستگاهی فوراً دریافت شوند. از وارد کردن شماره تماس یا شناسه شخصی خودداری کنید.',
     servicesLegend: 'فرم خدمات، شکایت و امتیازدهی',
     servicesTypeLabel: 'نوع درخواست',
     servicesRoleLabel: 'نقش',
@@ -893,7 +932,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     servicesRatingLabel: 'به تجربه خود امتیاز دهید',
     servicesSubmit: 'ارسال به پنل مدیریت',
     servicesReset: 'پاک کردن فرم',
-    servicesSuccess: 'درخواست شما فوراً به بخش «شکایات و امتیازها» در پنل مدیریت ارسال شد.',
+    servicesSuccess: 'درخواست شما با موفقیت ارسال و فوراً به پنل مدیریت تحویل داده شد.',
     servicesErrSubject: 'لطفاً عنوانی با حداقل ۳ حرف وارد کنید.',
     servicesErrDetails: 'لطفاً توضیحاتی با حداقل ۱۰ حرف وارد کنید.',
     reqComplaint: 'شکایت',
@@ -1002,5 +1041,15 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     bulbulSug2: 'شخصیت‌های برجسته را معرفی کن',
     bulbulSug3: 'یک برنامه بازدید یک‌روزه بچین',
     bulbulSug4: 'نام محله‌های ریاض الخبراء چیست؟',
+    servicesSending: 'در حال ارسال...',
+    servicesErrSend: 'ارسال درخواست انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.',
+    adminVisitorsLabel: 'تعداد بازدیدکنندگان',
+    adminSubSignInPrompt:
+      'برای دریافت و مدیریت آنی درخواست‌های بازدیدکنندگان از تمام دستگاه‌ها، با حساب Google مدیر وارد شوید.',
+    adminSubSignInBtn: 'ورود با Google',
+    adminSubSignOutBtn: 'خروج',
+    adminSubWrongAccount: 'این حساب مجاز به مشاهده درخواست‌ها نیست. لطفاً با حساب مدیر وارد شوید.',
+    adminSubSyncError: 'بارگذاری درخواست‌ها انجام نشد. دوباره تلاش کنید.',
+    adminSubLiveConnected: 'متصل به‌صورت زنده',
   },
 };

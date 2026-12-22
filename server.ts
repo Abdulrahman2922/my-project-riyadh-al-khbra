@@ -151,12 +151,64 @@ function buildGeminiClient() {
   return cachedClient;
 }
 
+async function callMersalModel(
+  ai: GoogleGenAI,
+  input: string,
+  systemInstruction: string
+): Promise<string> {
+  const attempts: Array<{ model: string; thinkingLevel?: 'minimal' }> = [
+    { model: 'gemini-3.5-flash-lite' },
+    { model: 'gemini-helium', thinkingLevel: 'minimal' },
+    { model: 'gemini-3.5-flash-lite' },
+  ];
+
+  let lastErr: unknown = null;
+  for (let i = 0; i < attempts.length; i++) {
+    const attempt = attempts[i];
+    try {
+      const interaction = await ai.interactions.create({
+        model: attempt.model,
+        input,
+        system_instruction: systemInstruction,
+        ...(attempt.thinkingLevel
+          ? { generation_config: { thinking_level: attempt.thinkingLevel } }
+          : {}),
+        store: false,
+      });
+      const text = (interaction.output_text ?? '').trim();
+      if (text) return text;
+      lastErr = new Error('Empty model output');
+    } catch (err) {
+      lastErr = err;
+      const status = typeof (err as { status?: number })?.status === 'number'
+        ? (err as { status?: number }).status
+        : 0;
+      console.error(
+        `Mersal attempt ${i + 1} (${attempt.model}) failed:`,
+        status || 'err',
+        (err as { message?: string })?.message || err
+      );
+      if (status === 401 || status === 403) {
+        throw err;
+      }
+      if (i < attempts.length - 1) {
+        await new Promise((r) => setTimeout(r, 350));
+      }
+    }
+  }
+  throw lastErr ?? new Error('All attempts failed');
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true, hasApiKey: Boolean(process.env.GEMINI_API_KEY) });
+  });
+
   app.post('/api/bulbul/chat', async (req, res) => {
-    const body = req.body as { messages?: unknown; lang?: unknown };
+    const body = (req.body ?? {}) as { messages?: unknown; lang?: unknown };
     const lang = normalizeLang(body?.lang);
     const msgs = ERROR_MESSAGES[lang];
 
@@ -193,14 +245,12 @@ async function startServer() {
         .map((m) => `${m.role === 'user' ? d.userLabel : d.botLabel}: ${m.text}`)
         .join('\n\n');
 
-      const interaction = await ai.interactions.create({
-        model: 'gemini-3.5-flash-lite',
-        input: `${transcript}\n\n${d.botLabel} (${lang}):`,
-        system_instruction: buildSystemInstruction(lang),
-        store: false,
-      });
+      const reply = await callMersalModel(
+        ai,
+        `${transcript}\n\n${d.botLabel} (${lang}):`,
+        buildSystemInstruction(lang)
+      );
 
-      const reply = (interaction.output_text ?? '').trim();
       if (!reply) {
         return res.status(502).json({ error: msgs.emptyReply });
       }
