@@ -31,9 +31,9 @@ export interface CultureHighlight {
 
 export const LOCALIZED_STUDENT_TEAM: Record<LangCode, string[]> = {
   ar: STUDENT_TEAM,
-  en: ['Abdulrahman Mishal Al-Harbi', 'Mohammed Khalid Al-Awaji', 'Rashoud Abdullah Al-Owaid'],
-  ur: ['عبدالرحمن مشعل الحربی', 'محمد خالد العواجی', 'رشود عبداللہ العوید'],
-  fa: ['عبدالرحمن مشعل الحربی', 'محمد خالد العواجی', 'رشود عبدالله العوید'],
+  en: ['Mohammed Khalid Al-Awaji', 'Abdulrahman Mishal Al-Harbi', 'Rashoud Abdullah Al-Owaid'],
+  ur: ['محمد خالد العواجی', 'عبدالرحمن مشعل الحربی', 'رشود عبداللہ العوید'],
+  fa: ['محمد خالد العواجی', 'عبدالرحمن مشعل الحربی', 'رشود عبدالله العوید'],
 };
 
 export const LOCALIZED_CULTURE_HIGHLIGHTS: Record<LangCode, CultureHighlight[]> = {

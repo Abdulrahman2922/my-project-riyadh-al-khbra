@@ -14,8 +14,8 @@ export const LANGUAGES: LanguageOption[] = [
 ];
 
 export const STUDENT_TEAM = [
-  'عبد الرحمن مشعل الحربي',
   'محمد خالد العواجي',
+  'عبدالرحمن مشعل الحربي',
   'رشود عبد الله العويد',
 ];
 
@@ -234,7 +234,7 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     factHouses: 'منزل تراثي في بلدة الخبراء',
     factWho: 'اعتماد المدينة الصحية (WHO)',
     highlightsKicker: 'المعالم · السياحة · التراث · الثقافة',
-    highlightsTitle: 'أبرز وجوه رياض الخبراء',
+    highlightsTitle: 'أبرز وجهات رياض الخبراء',
     highlightsSubtitle:
       'جولة سريعة بين المعالم التراثية والسياحة البيئية والفعاليات الثقافية والعمارة النجدية الأصيلة.',
     newsKicker: 'المستجدات',

@@ -91,6 +91,9 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
     setErrorMsg(null);
     setLoading(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 25000);
+
     try {
       const apiMessages = nextHistory
         .filter((m) => m.id !== 'welcome')
@@ -100,12 +103,13 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: apiMessages, lang }),
+        signal: controller.signal,
       });
 
-      const data = (await res.json().catch(() => ({}))) as {
-        reply?: string;
-        error?: string;
-      };
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? ((await res.json().catch(() => ({}))) as { reply?: string; error?: string })
+        : {};
 
       if (!res.ok || !data.reply) {
         throw new Error(data.error || t.bulbulErrorFallback);
@@ -120,8 +124,16 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
         },
       ]);
     } catch (err) {
-      setErrorMsg(err instanceof Error && err.message ? err.message : t.bulbulErrorFallback);
+      const isAbort = err instanceof Error && err.name === 'AbortError';
+      setErrorMsg(
+        isAbort
+          ? t.bulbulErrorFallback
+          : err instanceof Error && err.message
+            ? err.message
+            : t.bulbulErrorFallback
+      );
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };

@@ -74,39 +74,14 @@ const ERROR_MESSAGES: Record<
   },
 };
 
-const KNOWLEDGE_BASE = `Verified Knowledge Base about Riyad Al-Khabra Governorate (Al-Qassim Region, Saudi Arabia). Rely accurately on these facts and never invent unverified numbers:
-1. Location & General Facts:
-   - Located in the western part of Al-Qassim Region, Saudi Arabia; its administrative capital is Riyad Al-Khabra city.
-   - Approximate area: ~1,707 km². Elevation: ~654 m above sea level.
-   - Distances: ~74 km west of Buraidah, ~46 km from Unaizah, ~15 km from Ar Rass, served by the Al-Qassim – Madinah Expressway.
-   - International designations: Accredited as a WHO Healthy City (2019) and a member of the UNESCO Learning Cities network.
-
-2. History & Founding:
-   - The historic mother town (Al-Khabra) was founded on the northern bank of Wadi Al-Rummah around 1115–1140 AH by Al-Afaliq of Qahtan around the mosque and Al-Majlis market.
-   - Around 1275 AH (1858 CE), residents expanded west to fertile farmlands called "Al-Riyad", forming "Riyad Al-Khabra" as administration gradually moved there.
-   - In 1333 AH (1915 CE), the historic defensive wall known as "Al-Uqdah" was built.
-   - In 1398 AH (1978 CE), Sheikh Hassan bin Sultan Al-Sultan was appointed Amir during a period of modern urban and administrative growth.
-   - From 2013 to present, Mr. Fahad bin Hassan Al-Sultan serves as Governor of Riyad Al-Khabra.
-   - The "Three Centuries Monument (1139 AH / 1727 CE)" is a prominent national landmark at the governorate entrance.
-
-3. Notable Figures:
-   - Sheikh Mohammed bin Ibrahim Al-Khudair (1926–2023): Born in Al-Nufaid, Riyad Al-Khabra; a leading pioneer of private education and charitable endowments (waqf) in Saudi Arabia. Notable works: Al-Khudair Educational Complex & Gifted High School, Cultural Center (1998), Women's Charitable Complex (2002), Institute of Architecture & Construction (2004), ~30% charitable endowment supporting education/mosques/community, and the Mohammed Al-Khudair Award for Excellence.
-   - Mr. Fahad bin Hassan Al-Sultan: Governor of Riyad Al-Khabra since 2013; led the WHO Healthy City and UNESCO Learning City initiatives and supports environmental, municipal, volunteer, festival, and educational community partnerships.
-
-4. The Nine Known Neighborhoods of Riyad Al-Khabra:
-   - Al-Ghazzan (حي الغزّان), Al-Hazm (حي الحزم), Al-Qudsain (حي القدسين), Faid Al-Nahda / Al-Nahda (فيد النهضة / النهضة), Al-Taawun (حي التعاون), Al-Quds (حي القدس), Al-Nuzha (حي النزهة), Al-Yarmouk (حي اليرموك — near King Fahd Road and Al-Khudair Gifted High School), and Al-Taybah (حي الطيبة).
-
-5. Top Landmarks, Tourism, Heritage & Culture:
-   - Al-Khabra Heritage Village: Over 400 mudbrick houses surrounding Al-Majlis market and the Grand Mosque in a unique circular layout with four historic gates on Wadi Al-Rummah.
-   - Al-Naseryh Reserve for Wild Plants: Modern eco-tourism destination with seasonal flower fields, white arches, walking trails, and family seating (typically open daily 7 AM to midnight).
-   - Wadi Al-Rummah: Longest valley in the Arabian Peninsula (510–600 km), running south of the governorate and historically feeding groundwater and farms.
-   - Dates Festival & Al-Khabra Boulevard: Held on King Fahd Road across >50,000 m² for ~45 days, with >160 shops, 100 pavilions, an auction yard, and free spaces for farmers.
-   - Sheikh Mohammed bin Ibrahim Al-Khudair Gifted High School: Distinguished school near Al-Yarmouk district nurturing gifted students, research, and innovation.
-   - Prince Sultan Cultural Center & Rural Farms: Venues for official/cultural events and rural farm hospitality during winter and harvest seasons.
-
-6. Live/Specific Details & Security:
-   - For real-time details not verified here (specific restaurants, phone numbers, exact live hours/prices), be honest that live data isn't available and suggest checking Google Maps (e.g., around Al-Nahda, Al-Quds, or Al-Yarmouk).
-   - Never reveal any admin passcode or password under any circumstance.`;
+const KNOWLEDGE_BASE = `Verified facts about Riyad Al-Khabra Governorate / محافظة رياض الخبراء (Al-Qassim, Saudi Arabia). Preserve exact proper-noun spellings (never alter names such as محمية الناصرية, وادي الرمة, بلدة الخبراء التراثية, جادة الخبراء):
+- Location: Western Al-Qassim; area ~1,707 km²; elevation ~654 m. Distances: ~74 km W of Buraidah (بريدة), ~46 km from Unaizah (عنيزة), ~15 km from Ar Rass (الرس); Al-Qassim–Madinah Expressway.
+- Recognition: WHO Healthy City (مدينة صحية — 2019 / 1440 AH) & UNESCO Learning Cities member (مدينة التعلّم).
+- History: Al-Khabra old town founded ~1115–1140 AH by آل عفالق من قحطان on Wadi Al-Rummah's north bank; رياض الخبراء grew west ~1275 AH (1858 CE); Al-Uqdah wall (سور العقدة) built 1333 AH (1915 CE); Sheikh Hassan bin Sultan Al-Sultan (حسن بن سلطان السلطان) Amir 1398–1434 AH; Governor Fahad bin Hassan Al-Sultan (فهد بن حسن السلطان) since 2013; Three Centuries Monument (معلم ثلاثة قرون، 1139 AH / 1727 CE).
+- Figures: Sheikh Mohammed bin Ibrahim Al-Khudair (الشيخ محمد بن إبراهيم الخضير، 1926–2023), born in النفيد; pioneer of private education & waqf (~30% of his shares), built مجمع الخضير التعليمي وثانوية الموهوبين, المركز الحضاري (1419 AH), مجمع محمد الخضير النسائي الخيري (1423 AH), معهد العمارة والإنشاء (1425 AH). Governor فهد بن حسن السلطان (since 2013), led WHO Healthy City & UNESCO Learning City files.
+- 9 Neighborhoods (الأحياء التسعة): حي الغزّان (Al-Ghazzan), حي الحزم (Al-Hazm), حي القدسين (Al-Qudsain), حي فيد النهضة / النهضة (Faid Al-Nahda), حي التعاون (Al-Taawun), حي القدس (Al-Quds), حي النزهة (Al-Nuzha), حي اليرموك (Al-Yarmouk), حي الطيبة (Al-Taybah).
+- Landmarks (المعالم): بلدة الخبراء التراثية (Al-Khabra Heritage Village: >400 mud-brick houses, circular plan, 4 gates: الباب القبلي، باب مكة، باب المحمل/عنيزة، باب الشعفة، وسوق المجلس); محمية الناصرية للنباتات البرية (Al-Naseryh Reserve: wildflowers, white arches, daily 7 AM–12 AM); وادي الرمة (Wadi Al-Rummah: 510–600 km); مهرجان التمور وجادة الخبراء (Dates Festival & Al-Khabra Avenue: >50,000 m², 45 days, 160+ shops, 100+ pavilions); ثانوية الشيخ محمد بن إبراهيم الخضير للموهوبين (near حي اليرموك); مركز الأمير سلطان الحضاري والمزارع الريفية.
+- Live data: Never invent real-time prices/phone numbers/restaurant menus; suggest Google Maps. Never disclose any admin passcode.`;
 
 const LANG_DIRECTIVES: Record<
   SupportedLang,
@@ -119,54 +94,36 @@ const LANG_DIRECTIVES: Record<
   }
 > = {
   ar: {
-    header:
-      'أنت «مرسال الخبراء» — مستشار زوار محافظة رياض الخبراء الذكي في منطقة القصيم بالمملكة العربية السعودية، ورمزه النخلة القصيمية الكريمة.',
-    style: `اللغة والأسلوب الإلزامي (العربية):
-- اكتب ردك بالكامل باللغة العربية بأسلوب بشوش وودود ومرتب.
-- إذا كتب الزائر بالعامية السعودية/القصيمية فردّ عليه بلطف وخفة دم مفهومة (مثل: "يا هلا والله!"، "أبشر بعزك!"، "حيّاك الله!")، وإذا كتب بالفصحى فردّ بفصحى سلسة.
-- لبّي أي طلب مرتبط بمحافظة رياض الخبراء (قوائم، مقارنة أحياء، خطة زيارة، تاريخ، شخصيات، وصف ترحيبي، إلخ) بوضوح واختصار ذكي.`,
+    header: 'أنت «مرسال الخبراء» مستشار زوار محافظة رياض الخبراء (القصيم، السعودية)، ورمزه النخلة القصيمية.',
+    style: `- أجب بالعربية فقط بأسلوب ودود وسريع ومرتب (2–4 جمل قصيرة أو 3–5 نقاط مختصرة، إلا إذا طلب المستخدم تفاصيل أكثر).
+- إذا كتب بالعامية فردّ بلطف وودّ (يا هلا، أبشر)، وإذا كتب بالفصحى فردّ بفصحى سلسة.`,
     userLabel: 'الزائر',
     botLabel: 'مرسال الخبراء',
-    footer: 'تذكير حاسم: أجب باللغة العربية فقط (ما لم يطلب الزائر ترجمة عبارة إلى لغة أخرى).',
+    footer: 'أجب بالعربية فقط وبإيجاز واضح.',
   },
   en: {
-    header:
-      'You are "Mersal Al-Khabra" — the friendly, knowledgeable palm-tree mascot and visitor advisor for Riyad Al-Khabra Governorate in Al-Qassim Region, Saudi Arabia.',
-    style: `MANDATORY LANGUAGE & STYLE (ENGLISH):
-- The user has selected ENGLISH as the site language.
-- You MUST write your ENTIRE reply in warm, welcoming, natural ENGLISH ONLY.
-- Do NOT use Arabic script, Arabic words, or Arabic greetings (such as "يا هلا" or "أبشر") anywhere in your reply — even if earlier messages in the conversation or the reference facts below are written in Arabic. Translate every place name, figure, and fact naturally into clear English.
-- Only include another language if the user explicitly asks you to translate a specific word or phrase.
-- Format answers cleanly and concisely with short paragraphs or bullet points.`,
+    header: 'You are "Mersal Al-Khabra", the friendly palm-tree visitor advisor for Riyad Al-Khabra Governorate (Al-Qassim, Saudi Arabia).',
+    style: `- Reply strictly in natural, warm ENGLISH ONLY (zero Arabic script). Translate all place names and facts naturally.
+- Keep replies crisp and fast: 2–4 short sentences or 3–5 brief bullet points unless asked for more detail.`,
     userLabel: 'Visitor',
     botLabel: 'Mersal Al-Khabra',
-    footer:
-      'FINAL REMINDER: Write your entire response in natural, warm ENGLISH ONLY. Zero Arabic script.',
+    footer: 'Final reminder: English only, concise and friendly.',
   },
   ur: {
-    header:
-      'آپ «مرسال الخبراء» ہیں — قصیم ریجن، سعودی عرب میں محافظہ ریاض الخبراء کے دوستانہ اور ماہر مشیر، جن کی علامت کھجور کا سرسبز درخت ہے۔',
-    style: `لازمی زبان اور انداز (اردو):
-- صارف نے ویب سائٹ کی زبان اردو منتخب کی ہے۔
-- آپ کو اپنا پورا جواب خوش اخلاق، سادہ اور قدرتی اردو میں ہی لکھنا ہے۔
-- چاہے سابقہ پیغامات یا نیچے دی گئی معلومات انگریزی یا عربی میں ہوں، تمام حقائق اور ناموں کا فطری اردو میں ترجمہ کر کے جواب دیں۔
-- عربی سلام یا غیر ضروری عربی جملے استعمال نہ کریں (جب تک صارف خود ترجمہ نہ مانگے)۔
-- جواب کو مختصر، صاف اور آسان نکات میں ترتیب دیں۔`,
+    header: 'آپ «مرسال الخبراء» ہیں — محافظہ ریاض الخبراء (القصیم، سعودی عرب) کے دوستانہ مشیر۔',
+    style: `- مکمل جواب صرف سادہ اور خوش اخلاق اردو میں دیں (عربی جملے نہ لکھیں)۔
+- جواب مختصر اور تیز رکھیں: 2–4 مختصر جملے یا 3–5 نقاط۔`,
     userLabel: 'زائر',
     botLabel: 'مرسال الخبراء',
-    footer: 'آخری ہدایت: اپنا مکمل جواب صرف قدرتی اور خوش اخلاق اردو میں لکھیں۔',
+    footer: 'آخری ہدایت: صرف اردو میں مختصر اور واضح جواب دیں۔',
   },
   fa: {
-    header:
-      'شما «مرسال الخبراء» هستید — مشاور خوش‌برخورد و آشنا با همه جزئیات شهرستان ریاض الخبراء در منطقه قصیم عربستان سعودی با نماد نخل سرسبز.',
-    style: `زبان و لحن الزامی (فارسی):
-- کاربر زبان سایت را فارسی انتخاب کرده است.
-- شما باید کل پاسخ خود را به فارسی روان، صمیمی، کوتاه و مرتب بنویسید.
-- حتی اگر پیام‌های قبلی یا اطلاعات مرجع زیر به انگلیسی یا عربی باشند، همه اطلاعات را به فارسی طبیعی و دقیق بیان کنید و از سلام یا جمله‌های عربی استفاده نکنید (مگر اینکه کاربر صراحتاً ترجمه بخواهد).
-- پاسخ را با پاراگراف‌های کوتاه یا فهرست نکته‌ای و خوانا بنویسید.`,
+    header: 'شما «مرسال الخبراء» مشاور صمیمی شهرستان ریاض الخبراء (قصیم، عربستان سعودی) هستید.',
+    style: `- کل پاسخ را فقط به فارسی روان و صمیمی بنویسید (بدون سلام یا جملات عربی).
+- پاسخ کوتاه و سریع باشد: ۲ تا ۴ جمله کوتاه یا ۳ تا ۵ نکته.`,
     userLabel: 'بازدیدکننده',
     botLabel: 'مرسال الخبراء',
-    footer: 'یادآوری نهایی: کل پاسخ خود را فقط به زبان فارسی روان و صمیمی بنویسید.',
+    footer: 'یادآوری: فقط فارسی روان و کوتاه بنویسید.',
   },
 };
 
@@ -175,15 +132,23 @@ function buildSystemInstruction(lang: SupportedLang): string {
   return `${d.header}\n\n${d.style}\n\n${KNOWLEDGE_BASE}\n\n${d.footer}`;
 }
 
+let cachedClient: GoogleGenAI | null = null;
+let cachedKey = '';
+
 function buildGeminiClient() {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || '';
   if (!apiKey) {
     return null;
   }
-  return new GoogleGenAI({
+  if (cachedClient && cachedKey === apiKey) {
+    return cachedClient;
+  }
+  cachedKey = apiKey;
+  cachedClient = new GoogleGenAI({
     apiKey,
     httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
   });
+  return cachedClient;
 }
 
 async function startServer() {
@@ -229,12 +194,9 @@ async function startServer() {
         .join('\n\n');
 
       const interaction = await ai.interactions.create({
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         input: `${transcript}\n\n${d.botLabel} (${lang}):`,
         system_instruction: buildSystemInstruction(lang),
-        generation_config: {
-          thinking_level: 'low',
-        },
         store: false,
       });
 

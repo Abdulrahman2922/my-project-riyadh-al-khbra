@@ -10,6 +10,12 @@ interface TeamModalProps {
   lang: LangCode;
 }
 
+const STUDENT_PHOTOS: Array<string | null> = [
+  '/assets/aistudio/image_8ac81379.png',
+  '/assets/aistudio/image_34de6c56.png',
+  null,
+];
+
 export function TeamModal({ open, onClose, t, lang }: TeamModalProps) {
   const students = LOCALIZED_STUDENT_TEAM[lang];
 
@@ -64,17 +70,28 @@ export function TeamModal({ open, onClose, t, lang }: TeamModalProps) {
           </div>
 
           <ul className="divide-y divide-[#DFDAD0] border-t border-b border-[#DFDAD0]">
-            {students.map((name, idx) => (
-              <li key={name} className="py-3.5 flex items-center gap-4">
-                <span className="w-9 h-9 rounded-full bg-[#EFECE5] border border-[#DFDAD0] flex items-center justify-center text-xs font-bold text-[#1B4332] tabular-nums shrink-0">
-                  0{idx + 1}
-                </span>
-                <div>
-                  <p className="text-base font-bold text-[#1A1816]">{name}</p>
-                  <p className="text-xs text-[#5C574F]">{t.teamRole}</p>
-                </div>
-              </li>
-            ))}
+            {students.map((name, idx) => {
+              const photo = STUDENT_PHOTOS[idx] ?? null;
+              return (
+                <li key={name} className="py-3.5 flex items-center gap-4">
+                  {photo ? (
+                    <img
+                      src={photo}
+                      alt={name}
+                      className="w-16 h-16 rounded-full object-cover object-top border-2 border-[#DFDAD0] bg-[#FFFFFF] shrink-0"
+                    />
+                  ) : (
+                    <span className="w-16 h-16 rounded-full bg-[#EFECE5] border-2 border-[#DFDAD0] flex items-center justify-center text-sm font-bold text-[#1B4332] tabular-nums shrink-0">
+                      0{idx + 1}
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-base font-bold text-[#1A1816]">{name}</p>
+                    <p className="text-xs text-[#5C574F]">{t.teamRole}</p>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
 
           <div className="p-4 rounded-lg bg-[#F8F7F4] border border-[#DFDAD0] flex items-start gap-3">

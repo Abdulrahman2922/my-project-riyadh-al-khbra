@@ -352,52 +352,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Tourism, Heritage, Culture & Landmarks Highlight Row */}
-        <section className="py-16 bg-[#F8F7F4]">
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="max-w-2xl mb-10">
-              <p className="text-xs font-medium text-[#8A6035] mb-2">{t.highlightsKicker}</p>
-              <h2 className="text-3xl md:text-4xl font-bold text-[#1A1816] mb-2">
-                {t.highlightsTitle}
-              </h2>
-              <p className="text-[15px] text-[#5C574F] leading-relaxed">{t.highlightsSubtitle}</p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {highlights.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className="group relative aspect-[3/4] rounded-lg overflow-hidden border border-[#DFDAD0] bg-[#1A1816] flex flex-col justify-end"
-                >
-                  <img
-                    src={item.imageUrl}
-                    alt={item.imageAlt}
-                    className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-500"
-                  />
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        'linear-gradient(to top, rgba(20,18,16,0.9) 0%, rgba(20,18,16,0.35) 55%, rgba(20,18,16,0.08) 100%)',
-                    }}
-                  />
-                  <div className="relative z-10 p-5 text-white">
-                    <p className="text-xs font-medium text-[#F5D7A4] mb-1 tabular-nums">
-                      {item.index} · {item.label}
-                    </p>
-                    <h3 className="font-display text-2xl font-bold leading-snug mb-1.5">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-white/85 leading-relaxed">{item.description}</p>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* NEWS & ARTICLES SECTION */}
+        {/* NEWS & ARTICLES SECTION (FIRST after Key Facts Ribbon) */}
         <section
           id="news"
           aria-labelledby="news-heading"
@@ -617,6 +572,51 @@ export default function App() {
                 )}
               </div>
             )}
+          </div>
+        </section>
+
+        {/* Tourism, Heritage, Culture & Landmarks Highlight Row (SECOND after News) */}
+        <section className="py-16 border-t border-[#DFDAD0] bg-[#F8F7F4]">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="max-w-2xl mb-10">
+              <p className="text-xs font-medium text-[#8A6035] mb-2">{t.highlightsKicker}</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-[#1A1816] mb-2">
+                {t.highlightsTitle}
+              </h2>
+              <p className="text-[15px] text-[#5C574F] leading-relaxed">{t.highlightsSubtitle}</p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {highlights.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  className="group relative aspect-[3/4] rounded-lg overflow-hidden border border-[#DFDAD0] bg-[#1A1816] flex flex-col justify-end"
+                >
+                  <img
+                    src={item.imageUrl}
+                    alt={item.imageAlt}
+                    className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-500"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(to top, rgba(20,18,16,0.9) 0%, rgba(20,18,16,0.35) 55%, rgba(20,18,16,0.08) 100%)',
+                    }}
+                  />
+                  <div className="relative z-10 p-5 text-white">
+                    <p className="text-xs font-medium text-[#F5D7A4] mb-1 tabular-nums">
+                      {item.index} · {item.label}
+                    </p>
+                    <h3 className="font-display text-2xl font-bold leading-snug mb-1.5">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-white/85 leading-relaxed">{item.description}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
           </div>
         </section>
 

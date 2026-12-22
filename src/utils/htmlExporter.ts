@@ -226,7 +226,8 @@ export function generateStandaloneHtml(
     .article-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
     .team-list { list-style: none; border-top: 1px solid var(--line); margin-top: 12px; }
     .team-list li { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-    .team-num { width: 34px; height: 34px; border-radius: 999px; background: var(--sand); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--palm); }
+    .team-num { width: 56px; height: 56px; border-radius: 999px; background: var(--sand); border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--palm); flex-shrink: 0; }
+    .team-photo { width: 56px; height: 56px; border-radius: 999px; object-fit: cover; object-position: top; border: 2px solid var(--line); background: #fff; flex-shrink: 0; }
     .supervision-box { margin-top: 18px; padding: 14px 16px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); font-size: 13px; line-height: 1.8; }
     .status-chip { display: inline-block; padding: 2px 8px; border-radius: 4px; background: var(--sand); color: var(--ink); font-size: 11px; font-weight: 600; }
     .sub-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
@@ -344,16 +345,6 @@ export function generateStandaloneHtml(
       </div>
     </div>
 
-    <!-- 4-CARD HIGHLIGHTS: LANDMARKS, TOURISM, HERITAGE, CULTURE -->
-    <section id="highlights">
-      <div class="container">
-        <p class="kicker" data-t="highlightsKicker"></p>
-        <h2 style="font-size:36px;margin-bottom:8px;" data-t="highlightsTitle"></h2>
-        <p style="color:var(--muted);margin-bottom:28px;max-width:64ch;" data-t="highlightsSubtitle"></p>
-        <div class="highlights-grid" id="highlights-grid"></div>
-      </div>
-    </section>
-
     <!-- NEWS FIRST -->
     <section id="news" class="alt">
       <div class="container">
@@ -373,6 +364,16 @@ export function generateStandaloneHtml(
           <input type="search" id="news-search" style="max-width:260px;" oninput="renderNews()" />
         </div>
         <div class="news-grid" id="news-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4-CARD HIGHLIGHTS: LANDMARKS, TOURISM, HERITAGE, CULTURE -->
+    <section id="highlights">
+      <div class="container">
+        <p class="kicker" data-t="highlightsKicker"></p>
+        <h2 style="font-size:36px;margin-bottom:8px;" data-t="highlightsTitle"></h2>
+        <p style="color:var(--muted);margin-bottom:28px;max-width:64ch;" data-t="highlightsSubtitle"></p>
+        <div class="highlights-grid" id="highlights-grid"></div>
       </div>
     </section>
 
@@ -880,8 +881,14 @@ export function generateStandaloneHtml(
         }).join('');
 
       const teamList = INITIAL_DATA.team[currentLang] || INITIAL_DATA.team.ar;
+      const teamPhotos = ['./assets/aistudio/image_8ac81379.png', './assets/aistudio/image_34de6c56.png', null];
       document.getElementById('team-modal-list').innerHTML = teamList
-        .map((name, i) => '<li><span class="team-num tabular">0' + (i + 1) + '</span><div><strong>' + escapeHtml(name) + '</strong><p class="meta">' + escapeHtml(t('teamRole')) + '</p></div></li>')
+        .map((name, i) => {
+          const avatar = teamPhotos[i]
+            ? '<img src="' + escapeHtml(teamPhotos[i]) + '" alt="' + escapeHtml(name) + '" class="team-photo" />'
+            : '<span class="team-num tabular">0' + (i + 1) + '</span>';
+          return '<li>' + avatar + '<div><strong>' + escapeHtml(name) + '</strong><p class="meta">' + escapeHtml(t('teamRole')) + '</p></div></li>';
+        })
         .join('');
 
       renderNeighborhoods();
@@ -1241,6 +1248,8 @@ export function generateStandaloneHtml(
       document.getElementById('bulbul-status').textContent = t('bulbulThinking');
       document.getElementById('bulbul-send-btn').disabled = true;
       renderBulbulMessages();
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
       try {
         const res = await fetch('/api/bulbul/chat', {
           method: 'POST',
@@ -1248,14 +1257,18 @@ export function generateStandaloneHtml(
           body: JSON.stringify({
             messages: bulbulMessages.filter(m => !m.isWelcome).map(m => ({ role: m.role, text: m.text })),
             lang: currentLang
-          })
+          }),
+          signal: controller.signal
         });
-        const data = await res.json().catch(() => ({}));
+        const ct = res.headers.get('content-type') || '';
+        const data = ct.includes('application/json') ? await res.json().catch(() => ({})) : {};
         if (!res.ok || !data.reply) throw new Error(data.error || t('bulbulErrorFallback'));
         bulbulMessages.push({ role: 'assistant', text: data.reply });
       } catch (err) {
-        bulbulMessages.push({ role: 'assistant', text: (err && err.message) ? err.message : t('bulbulErrorFallback') });
+        const msg = (err && err.name === 'AbortError') ? t('bulbulErrorFallback') : ((err && err.message) ? err.message : t('bulbulErrorFallback'));
+        bulbulMessages.push({ role: 'assistant', text: msg });
       } finally {
+        clearTimeout(timeoutId);
         bulbulLoading = false;
         document.getElementById('bulbul-avatar').classList.remove('thinking');
         document.getElementById('bulbul-status').textContent = t('bulbulStatusReady');
