@@ -1,7 +1,16 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { RotateCcw, Send, Sparkles, TriangleAlert, X } from 'lucide-react';
-import { LangCode, TranslationDict } from '../i18n/translations';
-import { sendMersalMessage } from '../utils/mersalChat';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Copy,
+  RotateCcw,
+  Send,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
+import { LANGUAGES, LangCode, TranslationDict } from '../i18n/translations';
+import { MersalSection, SECTION_LINKS, sendMersalMessage } from '../utils/mersalChat';
 import { PalmMascot } from './PalmMascot';
 
 interface FloatingBulbulProps {
@@ -13,14 +22,16 @@ interface ChatItem {
   id: string;
   role: 'user' | 'assistant';
   text: string;
+  followUps?: string[];
+  section?: MersalSection;
 }
 
-function renderBulbulFormatted(text: string) {
+function renderFormattedText(text: string) {
   return text.split('\n').map((line, lineIdx) => {
     const trimmed = line.trim();
     if (!trimmed) return <div key={lineIdx} className="h-1" aria-hidden="true" />;
-    const isBullet = trimmed.startsWith('* ') || trimmed.startsWith('- ');
-    const content = isBullet ? trimmed.slice(2) : line;
+    const isBullet = trimmed.startsWith('* ') || trimmed.startsWith('- ') || trimmed.startsWith('• ');
+    const content = isBullet ? trimmed.slice(2).trim() : line;
     const parts = content.split(/(\*\*[^*]+\*\*)/g);
     const rendered = parts.map((part, pIdx) =>
       part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
@@ -32,7 +43,7 @@ function renderBulbulFormatted(text: string) {
       )
     );
     return isBullet ? (
-      <div key={lineIdx} className="flex items-start gap-1.5 ps-0.5">
+      <div key={lineIdx} className="flex items-start gap-2">
         <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#8A6035] shrink-0" aria-hidden="true" />
         <span>{rendered}</span>
       </div>
@@ -43,24 +54,38 @@ function renderBulbulFormatted(text: string) {
 }
 
 export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
+  const isRtl = LANGUAGES.find((l) => l.code === lang)?.dir === 'rtl';
+  const DirArrow = isRtl ? ArrowLeft : ArrowRight;
+
   const [open, setOpen] = useState(false);
   const [showTeaser, setShowTeaser] = useState(true);
   const [messages, setMessages] = useState<ChatItem[]>(() => [
-    { id: 'welcome', role: 'assistant', text: t.bulbulWelcome },
+    {
+      id: 'welcome',
+      role: 'assistant',
+      text: t.bulbulWelcome,
+      followUps: [t.bulbulSug1, t.bulbulSug4],
+      section: 'none',
+    },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [lastFailedHistory, setLastFailedHistory] = useState<ChatItem[] | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setMessages((prev) =>
-      prev.map((m) => (m.id === 'welcome' ? { ...m, text: t.bulbulWelcome } : m))
+      prev.map((m) =>
+        m.id === 'welcome'
+          ? { ...m, text: t.bulbulWelcome, followUps: [t.bulbulSug1, t.bulbulSug4] }
+          : m
+      )
     );
     setErrorMsg(null);
-  }, [lang, t.bulbulWelcome]);
+  }, [lang, t.bulbulWelcome, t.bulbulSug1, t.bulbulSug4]);
 
   useEffect(() => {
     if (open && listRef.current) {
@@ -100,6 +125,8 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
           id: `fa-${Date.now()}`,
           role: 'assistant',
           text: result.reply as string,
+          followUps: result.followUps,
+          section: result.section,
         },
       ]);
     } finally {
@@ -128,37 +155,62 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
   };
 
   const handleReset = () => {
-    setMessages([{ id: 'welcome', role: 'assistant', text: t.bulbulWelcome }]);
+    setMessages([
+      {
+        id: 'welcome',
+        role: 'assistant',
+        text: t.bulbulWelcome,
+        followUps: [t.bulbulSug1, t.bulbulSug4],
+        section: 'none',
+      },
+    ]);
     setErrorMsg(null);
     setLastFailedHistory(null);
     setInput('');
   };
 
+  const handleCopy = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1600);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  const retryLabel =
+    lang === 'ar'
+      ? 'إعادة المحاولة'
+      : lang === 'ur'
+        ? 'دوبارہ کوشش'
+        : lang === 'fa'
+          ? 'تلاش مجدد'
+          : 'Retry';
+
+  const lastAssistantId = [...messages].reverse().find((m) => m.role === 'assistant')?.id;
+
   return (
     <div className="fixed bottom-5 left-5 z-40 flex flex-col items-start gap-2.5 pointer-events-none">
-      {/* Compact Floating Chat Window */}
       {open && (
         <div
           role="dialog"
           aria-modal="false"
           aria-label={t.bulbulTitle}
-          className="pointer-events-auto w-[min(calc(100vw-2.5rem),370px)] rounded-2xl border border-[#DFDAD0] bg-[#F8F7F4] shadow-2xl overflow-hidden flex flex-col max-h-[min(74vh,540px)]"
+          className="pointer-events-auto w-[min(calc(100vw-2.5rem),390px)] rounded-xl border border-[#DFDAD0] bg-[#FFFFFF] shadow-2xl overflow-hidden flex flex-col max-h-[min(76vh,560px)]"
         >
-          {/* Header */}
-          <div className="bg-[#1B4332] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="w-11 h-11 rounded-full border-2 border-[#F5D7A4] overflow-hidden bg-[#F8F7F4] shrink-0 flex items-center justify-center">
-                <PalmMascot size={42} thinking={loading} />
+          {/* Deep Palm Editorial Header */}
+          <div className="bg-[#142F24] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0 border-b border-[#C9A46C]/35">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full border border-[#C9A46C] bg-[#F8F7F4] overflow-hidden shrink-0 flex items-center justify-center">
+                <PalmMascot size={38} thinking={loading} />
               </div>
               <div>
-                <div className="flex items-center gap-1">
-                  <strong className="font-display text-lg font-bold leading-none">
-                    {t.bulbulTitle}
-                  </strong>
-                  <Sparkles className="w-3.5 h-3.5 text-[#F5D7A4]" aria-hidden="true" />
-                </div>
-                <p className="text-[11px] text-[#F5D7A4] mt-0.5">
-                  {loading ? t.bulbulThinking : t.bulbulKicker}
+                <strong className="font-display text-lg font-bold leading-none block">
+                  {t.bulbulTitle}
+                </strong>
+                <p className="text-[11px] text-[#E8CFA0] mt-1">
+                  {loading ? t.bulbulThinking : t.bulbulStatusReady}
                 </p>
               </div>
             </div>
@@ -169,7 +221,7 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
                   onClick={handleReset}
                   aria-label={t.bulbulClear}
                   title={t.bulbulClear}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white/10 hover:bg-white/20 text-white cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -178,43 +230,88 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t.footerClose}
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* Messages */}
-          <div ref={listRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#F8F7F4]">
+          {/* Conversation Stream */}
+          <div ref={listRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-[#FFFFFF]">
             {messages.map((msg) => {
               const isAssistant = msg.role === 'assistant';
+              const sectionMeta =
+                msg.section && msg.section !== 'none' ? SECTION_LINKS[msg.section] : null;
+              const isLatestAssistant = isAssistant && msg.id === lastAssistantId && !loading;
+
+              if (!isAssistant) {
+                return (
+                  <div key={msg.id} className="flex justify-end">
+                    <div className="max-w-[85%] rounded-lg px-3 py-2 text-xs leading-relaxed bg-[#1B4332] text-white whitespace-pre-line">
+                      {msg.text}
+                    </div>
+                  </div>
+                );
+              }
+
               return (
-                <div
-                  key={msg.id}
-                  className={`flex items-end gap-2 ${isAssistant ? 'justify-start' : 'justify-end'}`}
-                >
-                  {isAssistant && (
-                    <div className="w-7 h-7 rounded-full overflow-hidden border border-[#DFDAD0] bg-white shrink-0 flex items-center justify-center">
-                      <PalmMascot size={28} animated={false} />
+                <div key={msg.id} className="border-s-2 border-[#C9A46C] ps-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-[#1B4332]">
+                      {t.bulbulTitle}
+                    </span>
+                    {msg.id !== 'welcome' && (
+                      <button
+                        type="button"
+                        onClick={() => void handleCopy(msg.id, msg.text)}
+                        className="text-[#5C574F] hover:text-[#1A1816] cursor-pointer"
+                        aria-label="Copy"
+                      >
+                        {copiedId === msg.id ? (
+                          <Check className="w-3.5 h-3.5 text-[#1B4332]" aria-hidden="true" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                  <div className="text-xs leading-relaxed text-[#1A1816] space-y-1">
+                    {renderFormattedText(msg.text)}
+                  </div>
+                  {sectionMeta && (
+                    <a
+                      href={sectionMeta.href}
+                      onClick={() => setOpen(false)}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1B4332] hover:underline underline-offset-4"
+                    >
+                      <span>{sectionMeta.labels[lang]}</span>
+                      <DirArrow className="w-3 h-3" aria-hidden="true" />
+                    </a>
+                  )}
+                  {isLatestAssistant && msg.followUps && msg.followUps.length > 0 && (
+                    <div className="pt-1 flex flex-wrap gap-1.5">
+                      {msg.followUps.map((q) => (
+                        <button
+                          key={q}
+                          type="button"
+                          onClick={() => void sendMessage(q)}
+                          className="text-[11px] font-medium px-2.5 py-1 rounded-md border border-[#DFDAD0] bg-[#F8F7F4] text-[#1A1816] hover:border-[#1B4332] cursor-pointer text-start"
+                        >
+                          {q}
+                        </button>
+                      ))}
                     </div>
                   )}
-                  <div
-                    className={`max-w-[82%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${
-                      isAssistant
-                        ? 'bg-white text-[#1A1816] border border-[#DFDAD0] rounded-es-sm space-y-1'
-                        : 'bg-[#1B4332] text-white rounded-ee-sm whitespace-pre-line'
-                    }`}
-                  >
-                    {isAssistant ? renderBulbulFormatted(msg.text) : msg.text}
-                  </div>
                 </div>
               );
             })}
 
             {loading && (
-              <div className="flex items-center gap-2 text-xs text-[#5C574F] ps-9">
-                <span>{t.bulbulThinking}</span>
+              <div className="border-s-2 border-[#DFDAD0] ps-3.5 space-y-1.5" role="status">
+                <span className="text-[11px] text-[#5C574F]">{t.bulbulThinking}</span>
+                <div className="h-2.5 w-4/5 bg-[#EFECE5] rounded animate-pulse" />
+                <div className="h-2.5 w-3/5 bg-[#EFECE5] rounded animate-pulse" />
               </div>
             )}
 
@@ -235,34 +332,17 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
                     className="self-start inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#991B1B] bg-white border border-[#FECACA] hover:bg-[#FEE2E2] rounded-md cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                    <span>{lang === 'ar' ? 'إعادة المحاولة' : lang === 'ur' ? 'دوبارہ کوشش' : lang === 'fa' ? 'تلاش مجدد' : 'Retry'}</span>
+                    <span>{retryLabel}</span>
                   </button>
                 )}
               </div>
             )}
           </div>
 
-          {/* Quick prompts */}
-          {messages.length <= 2 && (
-            <div className="px-3 pt-2 pb-1 bg-white border-t border-[#EFECE5] flex flex-wrap gap-1.5 shrink-0">
-              {[t.bulbulSug1, t.bulbulSug3, t.bulbulSug4].map((sug) => (
-                <button
-                  key={sug}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => void sendMessage(sug)}
-                  className="text-[11px] font-medium px-2.5 py-1 rounded-md border border-[#DFDAD0] bg-[#F8F7F4] text-[#1A1816] hover:border-[#1B4332] cursor-pointer"
-                >
-                  {sug}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Input */}
+          {/* Composer */}
           <form
             onSubmit={handleSubmit}
-            className="p-2.5 bg-white border-t border-[#EFECE5] flex items-center gap-2 shrink-0"
+            className="p-3 bg-[#F8F7F4] border-t border-[#DFDAD0] flex items-center gap-2 shrink-0"
           >
             <input
               ref={inputRef}
@@ -272,13 +352,13 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
               placeholder={t.bulbulPlaceholder}
               disabled={loading}
               maxLength={800}
-              className="flex-1 px-3 py-2 text-xs bg-[#F8F7F4] border border-[#DFDAD0] rounded-lg text-[#1A1816] focus:border-[#1B4332]"
+              className="flex-1 px-3 py-2 text-xs bg-[#FFFFFF] border border-[#DFDAD0] rounded-lg text-[#1A1816] focus:border-[#1B4332]"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               aria-label={t.bulbulSend}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#1B4332] hover:bg-[#143325] disabled:opacity-50 text-white cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#1B4332] hover:bg-[#142F24] disabled:opacity-45 text-white cursor-pointer shrink-0"
             >
               <Send className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden="true" />
             </button>
@@ -286,9 +366,8 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
         </div>
       )}
 
-      {/* Subtle greeting bubble above button when closed */}
       {!open && showTeaser && (
-        <div className="pointer-events-auto relative flex items-center gap-2 bg-white border border-[#DFDAD0] shadow-lg rounded-xl px-3 py-2 text-xs font-medium text-[#1A1816] max-w-[230px]">
+        <div className="pointer-events-auto relative flex items-center gap-2 bg-[#FFFFFF] border border-[#DFDAD0] shadow-lg rounded-lg px-3 py-2 text-xs font-medium text-[#1A1816] max-w-[230px]">
           <button
             type="button"
             onClick={() => setOpen(true)}
@@ -307,7 +386,6 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
         </div>
       )}
 
-      {/* Persistent Floating Trigger Button at Bottom-Left with Animated Swaying Palm Tree */}
       <button
         type="button"
         onClick={() => {
@@ -316,31 +394,15 @@ export function FloatingBulbul({ t, lang }: FloatingBulbulProps) {
         }}
         aria-expanded={open}
         aria-label={t.bulbulTitle}
-        className="pointer-events-auto group relative inline-flex items-center gap-2.5 ps-2 pe-4 py-2 rounded-full bg-[#1B4332] hover:bg-[#143325] text-white border border-[#F5D7A4]/50 shadow-xl transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+        className="pointer-events-auto group relative inline-flex items-center gap-2.5 ps-2 pe-4 py-2 rounded-full bg-[#142F24] hover:bg-[#1B4332] text-white border border-[#C9A46C]/60 shadow-xl transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
       >
-        {/* Subtle pulsing aura behind button */}
-        {!open && (
-          <span
-            aria-hidden="true"
-            className="palm-ring absolute inset-0 rounded-full border-2 border-[#1B4332] pointer-events-none"
-          />
-        )}
-
-        {/* Animated swaying palm tree mascot */}
-        <span className="relative w-11 h-11 rounded-full bg-[#F8F7F4] border-2 border-[#F5D7A4] overflow-hidden shrink-0 flex items-center justify-center">
-          <PalmMascot size={42} thinking={loading} />
-          <span
-            aria-hidden="true"
-            className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#34D399] border-2 border-[#1B4332]"
-          />
+        <span className="relative w-10 h-10 rounded-full bg-[#F8F7F4] border border-[#C9A46C] overflow-hidden shrink-0 flex items-center justify-center">
+          <PalmMascot size={38} thinking={loading} />
         </span>
 
         <span className="flex flex-col items-start text-start leading-tight">
-          <span className="font-display text-base font-bold text-white flex items-center gap-1">
-            {t.bulbulTitle}
-            <Sparkles className="w-3 h-3 text-[#F5D7A4]" aria-hidden="true" />
-          </span>
-          <span className="text-[10px] text-[#F5D7A4] whitespace-nowrap">{t.bulbulKicker}</span>
+          <span className="font-display text-base font-bold text-white">{t.bulbulTitle}</span>
+          <span className="text-[10px] text-[#E8CFA0] whitespace-nowrap">{t.bulbulKicker}</span>
         </span>
       </button>
     </div>

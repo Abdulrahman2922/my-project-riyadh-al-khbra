@@ -1,5 +1,16 @@
 import { LangCode } from '../i18n/translations';
 
+export type MersalSection =
+  | 'none'
+  | 'news'
+  | 'landmarks'
+  | 'figures'
+  | 'neighborhoods'
+  | 'history'
+  | 'overview'
+  | 'video'
+  | 'services';
+
 export interface MersalApiMessage {
   role: 'user' | 'assistant';
   text: string;
@@ -8,9 +19,102 @@ export interface MersalApiMessage {
 export interface MersalChatResult {
   ok: boolean;
   reply?: string;
+  followUps?: string[];
+  section?: MersalSection;
+  modelUsed?: string;
   error?: string;
   status: number;
 }
+
+const VALID_SECTIONS: readonly MersalSection[] = [
+  'none',
+  'news',
+  'landmarks',
+  'figures',
+  'neighborhoods',
+  'history',
+  'overview',
+  'video',
+  'services',
+];
+
+export const SECTION_LINKS: Record<
+  Exclude<MersalSection, 'none'>,
+  { href: string; labels: Record<LangCode, string> }
+> = {
+  news: {
+    href: '#news',
+    labels: {
+      ar: 'الانتقال إلى الأخبار والمقالات',
+      en: 'Open News & Articles',
+      ur: 'خبریں اور مضامین دیکھیں',
+      fa: 'رفتن به اخبار و مقالات',
+    },
+  },
+  landmarks: {
+    href: '#landmarks',
+    labels: {
+      ar: 'استكشف المعالم والتراث',
+      en: 'Explore Landmarks & Heritage',
+      ur: 'مقامات اور ورثہ دیکھیں',
+      fa: 'مشاهده جاذبه‌ها و میراث',
+    },
+  },
+  figures: {
+    href: '#figures',
+    labels: {
+      ar: 'الانتقال إلى أبرز الشخصيات',
+      en: 'View Notable Figures',
+      ur: 'نمایاں شخصیات دیکھیں',
+      fa: 'مشاهده شخصیت‌های برجسته',
+    },
+  },
+  neighborhoods: {
+    href: '#neighborhoods',
+    labels: {
+      ar: 'افتح خريطة الأحياء التسعة',
+      en: 'Open Neighborhoods Map',
+      ur: 'محلوں کا نقشہ کھولیں',
+      fa: 'باز کردن نقشه محله‌ها',
+    },
+  },
+  history: {
+    href: '#history',
+    labels: {
+      ar: 'تصفح تاريخ رياض الخبراء',
+      en: 'Browse Historical Timeline',
+      ur: 'ریاض الخبراء کی تاریخ دیکھیں',
+      fa: 'مشاهده تاریخچه ریاض الخبراء',
+    },
+  },
+  overview: {
+    href: '#overview',
+    labels: {
+      ar: 'عرض نبذة المحافظة والموقع',
+      en: 'View Governorate Overview',
+      ur: 'تعارف اور محل وقوع دیکھیں',
+      fa: 'مشاهده معرفی شهرستان',
+    },
+  },
+  video: {
+    href: '#video',
+    labels: {
+      ar: 'مشاهدة المقاطع الوثائقية',
+      en: 'Watch Documentaries',
+      ur: 'دستاویزی ویڈیوز دیکھیں',
+      fa: 'تماشای مستندها',
+    },
+  },
+  services: {
+    href: '#services',
+    labels: {
+      ar: 'الانتقال إلى نموذج الخدمات والشكاوى',
+      en: 'Open Services & Feedback Form',
+      ur: 'خدمات اور شکایت فارم کھولیں',
+      fa: 'باز کردن فرم خدمات و شکایات',
+    },
+  },
+};
 
 const SPECIFIC_ERRORS: Record<
   LangCode,
@@ -51,13 +155,25 @@ const SPECIFIC_ERRORS: Record<
   },
 };
 
-function tryParseJson(raw: string): { reply?: string; error?: string } | null {
+function tryParseJson(raw: string): {
+  reply?: string;
+  followUps?: unknown;
+  section?: unknown;
+  modelUsed?: string;
+  error?: string;
+} | null {
   const trimmed = raw.trim();
   if (!trimmed || (!trimmed.startsWith('{') && !trimmed.startsWith('['))) {
     return null;
   }
   try {
-    return JSON.parse(trimmed) as { reply?: string; error?: string };
+    return JSON.parse(trimmed) as {
+      reply?: string;
+      followUps?: unknown;
+      section?: unknown;
+      modelUsed?: string;
+      error?: string;
+    };
   } catch {
     return null;
   }
@@ -90,7 +206,25 @@ export async function sendMersalMessage(
       const parsed = tryParseJson(rawText);
 
       if (res.ok && parsed?.reply) {
-        return { ok: true, reply: parsed.reply, status: res.status };
+        const followUps = Array.isArray(parsed.followUps)
+          ? parsed.followUps
+              .filter((x): x is string => typeof x === 'string' && x.trim().length > 1)
+              .slice(0, 3)
+          : [];
+        const section: MersalSection =
+          typeof parsed.section === 'string' &&
+          VALID_SECTIONS.includes(parsed.section as MersalSection)
+            ? (parsed.section as MersalSection)
+            : 'none';
+
+        return {
+          ok: true,
+          reply: parsed.reply,
+          followUps,
+          section,
+          modelUsed: parsed.modelUsed,
+          status: res.status,
+        };
       }
 
       if (parsed?.error) {
@@ -124,7 +258,7 @@ export async function sendMersalMessage(
       result.status === 429 ||
       result.status >= 500)
   ) {
-    await new Promise((r) => window.setTimeout(r, 450));
+    await new Promise((r) => window.setTimeout(r, 400));
     result = await attemptOnce();
   }
 

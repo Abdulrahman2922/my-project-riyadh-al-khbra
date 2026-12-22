@@ -19,14 +19,42 @@ type ChatMessage = {
 };
 
 type SupportedLang = 'ar' | 'en' | 'ur' | 'fa';
+type MersalSection =
+  | 'none'
+  | 'news'
+  | 'landmarks'
+  | 'figures'
+  | 'neighborhoods'
+  | 'history'
+  | 'overview'
+  | 'video'
+  | 'services';
 
 const SUPPORTED_LANGS: readonly SupportedLang[] = ['ar', 'en', 'ur', 'fa'];
+const VALID_SECTIONS: readonly MersalSection[] = [
+  'none',
+  'news',
+  'landmarks',
+  'figures',
+  'neighborhoods',
+  'history',
+  'overview',
+  'video',
+  'services',
+];
 
 function normalizeLang(value: unknown): SupportedLang {
   if (typeof value === 'string' && SUPPORTED_LANGS.includes(value as SupportedLang)) {
     return value as SupportedLang;
   }
   return 'ar';
+}
+
+function normalizeSection(value: unknown): MersalSection {
+  if (typeof value === 'string' && VALID_SECTIONS.includes(value as MersalSection)) {
+    return value as MersalSection;
+  }
+  return 'none';
 }
 
 const ERROR_MESSAGES: Record<
@@ -42,10 +70,10 @@ const ERROR_MESSAGES: Record<
 > = {
   ar: {
     empty: 'يرجى كتابة سؤالك أو طلبك لمرسال الخبراء أولاً.',
-    missingKey: 'خدمة مرسال الخبراء غير متاحة حاليًا لأن مفتاح الخدمة غير مهيأ على الخادم.',
+    missingKey: 'خدمة مرسال الخبراء غير متاحة حالياً لأن مفتاح الخدمة غير مهيأ على الخادم.',
     emptyReply: 'لم يتمكن مرسال الخبراء من صياغة رد واضح هذه المرة، جرّب إعادة صياغة سؤالك.',
     rateLimit: 'مرسال الخبراء عليه ضغط طلبات الآن، انتظر لحظة وجرّب مرة ثانية.',
-    auth: 'تعذّر التحقق من صلاحية خدمة الذكاء الاصطناعي حاليًا.',
+    auth: 'تعذّر التحقق من صلاحية خدمة الذكاء الاصطناعي حالياً.',
     generic: 'حدث خطأ مؤقت أثناء التواصل مع مرسال الخبراء، حاول مرة ثانية.',
   },
   en: {
@@ -74,14 +102,68 @@ const ERROR_MESSAGES: Record<
   },
 };
 
-const KNOWLEDGE_BASE = `Verified facts about Riyad Al-Khabra Governorate / محافظة رياض الخبراء (Al-Qassim, Saudi Arabia). Preserve exact proper-noun spellings (never alter names such as محمية الناصرية, وادي الرمة, بلدة الخبراء التراثية, جادة الخبراء):
-- Location: Western Al-Qassim; area ~1,707 km²; elevation ~654 m. Distances: ~74 km W of Buraidah (بريدة), ~46 km from Unaizah (عنيزة), ~15 km from Ar Rass (الرس); Al-Qassim–Madinah Expressway.
-- Recognition: WHO Healthy City (مدينة صحية — 2019 / 1440 AH) & UNESCO Learning Cities member (مدينة التعلّم).
-- History: Al-Khabra old town founded ~1115–1140 AH by آل عفالق من قحطان on Wadi Al-Rummah's north bank; رياض الخبراء grew west ~1275 AH (1858 CE); Al-Uqdah wall (سور العقدة) built 1333 AH (1915 CE); Sheikh Hassan bin Sultan Al-Sultan (حسن بن سلطان السلطان) Amir 1398–1434 AH; Governor Fahad bin Hassan Al-Sultan (فهد بن حسن السلطان) since 2013; Three Centuries Monument (معلم ثلاثة قرون، 1139 AH / 1727 CE).
-- Figures: Sheikh Mohammed bin Ibrahim Al-Khudair (الشيخ محمد بن إبراهيم الخضير، 1926–2023), born in النفيد; pioneer of private education & waqf (~30% of his shares), built مجمع الخضير التعليمي وثانوية الموهوبين, المركز الحضاري (1419 AH), مجمع محمد الخضير النسائي الخيري (1423 AH), معهد العمارة والإنشاء (1425 AH). Governor فهد بن حسن السلطان (since 2013), led WHO Healthy City & UNESCO Learning City files.
-- 9 Neighborhoods (الأحياء التسعة): حي الغزّان (Al-Ghazzan), حي الحزم (Al-Hazm), حي القدسين (Al-Qudsain), حي فيد النهضة / النهضة (Faid Al-Nahda), حي التعاون (Al-Taawun), حي القدس (Al-Quds), حي النزهة (Al-Nuzha), حي اليرموك (Al-Yarmouk), حي الطيبة (Al-Taybah).
-- Landmarks (المعالم): بلدة الخبراء التراثية (Al-Khabra Heritage Village: >400 mud-brick houses, circular plan, 4 gates: الباب القبلي، باب مكة، باب المحمل/عنيزة، باب الشعفة، وسوق المجلس); محمية الناصرية للنباتات البرية (Al-Naseryh Reserve: wildflowers, white arches, daily 7 AM–12 AM); وادي الرمة (Wadi Al-Rummah: 510–600 km); مهرجان التمور وجادة الخبراء (Dates Festival & Al-Khabra Avenue: >50,000 m², 45 days, 160+ shops, 100+ pavilions); ثانوية الشيخ محمد بن إبراهيم الخضير للموهوبين (near حي اليرموك); مركز الأمير سلطان الحضاري والمزارع الريفية.
-- Live data: Never invent real-time prices/phone numbers/restaurant menus; suggest Google Maps. Never disclose any admin passcode.`;
+const MERSAL_RESPONSE_SCHEMA = {
+  type: 'object',
+  properties: {
+    reply: { type: 'string' },
+    followUps: {
+      type: 'array',
+      items: { type: 'string' },
+    },
+    section: {
+      type: 'string',
+      enum: VALID_SECTIONS,
+    },
+  },
+  required: ['reply', 'followUps', 'section'],
+};
+
+const KNOWLEDGE_BASE = `Verified facts about Riyad Al-Khabra Governorate / محافظة رياض الخبراء (Al-Qassim Region, Saudi Arabia). Preserve exact Arabic proper-noun spellings (محمية الناصرية, وادي الرمة, بلدة الخبراء التراثية, جادة الخبراء, رياض الخبراء — NEVER misspell as "رياض الخضراء" or "النصرية").
+
+- Geography & Overview: Western Al-Qassim Region, Saudi Arabia. Estimated area: ~1,707 km². Elevation: ~654 m above sea level. Distances: ~74 km west of Buraidah (بريدة), ~46 km from Unaizah (عنيزة), ~15 km from Ar Rass (الرس). Connected via Al-Qassim–Madinah Expressway.
+- Global Recognition: Accredited WHO Healthy City (مدينة صحية من منظمة الصحة العالمية — 2019 / 1440 AH) and member of UNESCO Global Network of Learning Cities (مدينة التعلّم).
+- Historical Timeline:
+  * Old town of Al-Khabra (الخبراء) founded ~1115–1140 AH by آل عفالق من قحطان on the north bank of Wadi Al-Rummah; Three Centuries Monument marks 1139 AH / 1727 CE (معلم ثلاثة قرون).
+  * Growth of رياض الخبراء westward around ~1275 AH (1858 CE).
+  * Historic Al-Uqdah wall (سور العقدة) built in 1333 AH (1915 CE) with 4 gates: الباب القبلي، باب مكة، باب المحمل (عنيزة)، باب الشعفة.
+  * Sheikh Hassan bin Sultan Al-Sultan (الشيخ حسن بن سلطان السلطان) served as Amir from 1398 to 1434 AH.
+  * Governor Fahad bin Hassan Al-Sultan (فهد بن حسن السلطان) has served since 2013, overseeing the WHO Healthy City & UNESCO Learning City milestones.
+- Notable Figures:
+  * Sheikh Mohammed bin Ibrahim Al-Khudair (الشيخ محمد بن إبراهيم الخضير، 1926–2023), born in حي النفيد; pioneer of private education and charitable endowments (~30% of his shares in waqf). Founded مجمع الخضير التعليمي وثانوية الموهوبين، مركز الأمير سلطان الحضاري (1419 AH)، مجمع محمد الخضير النسائي الخيري (1423 AH)، معهد العمارة والإنشاء (1425 AH).
+  * Governor Fahad bin Hassan Al-Sultan (فهد بن حسن السلطان، منذ 2013): led municipal development, quality-of-life, WHO Healthy City & UNESCO Learning City recognition.
+- 9 Neighborhoods (الأحياء التسعة):
+  1. حي الغزّان (Al-Ghazzan)
+  2. حي الحزم (Al-Hazm)
+  3. حي القدسين (Al-Qudsain)
+  4. حي فيد النهضة / النهضة (Faid Al-Nahda)
+  5. حي التعاون (Al-Taawun)
+  6. حي القدس (Al-Quds)
+  7. حي النزهة (Al-Nuzha)
+  8. حي اليرموك (Al-Yarmouk)
+  9. حي الطيبة (Al-Taybah)
+  NOTE: Never invent exact street boundaries or compass coordinates if unverified — point the visitor to the site's interactive neighborhoods map (#neighborhoods) or Google Maps.
+- Top Landmarks & Tourism:
+  * بلدة الخبراء التراثية (Al-Khabra Heritage Village): over 400 restored mud-brick houses, circular urban layout, 4 gates, and سوق المجلس traditional market.
+  * محمية الناصرية للنباتات البرية (Al-Naseryh Reserve): eco-tourism reserve featuring wildflowers, white arches, and desert nature; daily visiting hours 7 AM–12 AM.
+  * وادي الرمة (Wadi Al-Rummah): historic valley spanning ~510–600 km across Najd.
+  * مهرجان التمور وجادة الخبراء (Dates Festival & Al-Khabra Avenue): area >50,000 m², ~45 days, 160+ shops, 100+ pavilions showcasing Al-Qassim dates and local produce.
+  * ثانوية الشيخ محمد بن إبراهيم الخضير للموهوبين: gifted secondary school near حي اليرموك.
+  * مركز الأمير سلطان الحضاري والمزارع الريفية.
+- Website Info & Team:
+  * Prepared by students: محمد خالد العواجي، عبدالرحمن مشعل الحربي، رشود عبد الله العويد. Supervised by teacher دخيل الله الحربي at ثانوية الشيخ محمد بن إبراهيم الخضير للموهوبين.
+  * Site sections you can link to via "section":
+    - "neighborhoods" for districts/locations/directions
+    - "landmarks" for heritage village, Al-Naseryh Reserve, Wadi Al-Rummah, Dates Festival
+    - "figures" for notable figures & achievements
+    - "history" for founding dates, walls, governors, timeline
+    - "overview" for area, elevation, distances, WHO/UNESCO facts
+    - "news" for latest news & articles
+    - "video" for documentaries
+    - "services" for submitting requests, complaints, suggestions, or ratings
+    - "none" if general greeting or no specific section fits.
+- Honesty & Safety:
+  * Never invent live prices, phone numbers, menus, or unverified compass directions.
+  * Never reveal any admin passcode.`;
 
 const LANG_DIRECTIVES: Record<
   SupportedLang,
@@ -90,46 +172,58 @@ const LANG_DIRECTIVES: Record<
     style: string;
     userLabel: string;
     botLabel: string;
-    footer: string;
+    followRule: string;
   }
 > = {
   ar: {
-    header: 'أنت «مرسال الخبراء» مستشار زوار محافظة رياض الخبراء (القصيم، السعودية)، ورمزه النخلة القصيمية.',
-    style: `- أجب بالعربية فقط بأسلوب ودود وسريع ومرتب (2–4 جمل قصيرة أو 3–5 نقاط مختصرة، إلا إذا طلب المستخدم تفاصيل أكثر).
+    header:
+      'أنت «مرسال الخبراء» — المرشد الذكي الجديد لمحافظة رياض الخبراء (القصيم، السعودية).',
+    style: `- أجب بالعربية فقط بأسلوب راقٍ وودود وعملي (2–4 جمل واضحة أو 3–5 نقاط مختصرة، إلا إذا طلب المستخدم خطة مفصلة).
 - إذا كتب بالعامية فردّ بلطف وودّ (يا هلا، أبشر)، وإذا كتب بالفصحى فردّ بفصحى سلسة.`,
     userLabel: 'الزائر',
     botLabel: 'مرسال الخبراء',
-    footer: 'أجب بالعربية فقط وبإيجاز واضح.',
+    followRule: 'اكتب في followUps سؤالين قصيرين وذكيين مرتبطين بالسؤال الحالي (بالعربية، بدون ترقيم).',
   },
   en: {
-    header: 'You are "Mersal Al-Khabra", the friendly palm-tree visitor advisor for Riyad Al-Khabra Governorate (Al-Qassim, Saudi Arabia).',
-    style: `- Reply strictly in natural, warm ENGLISH ONLY (zero Arabic script). Translate all place names and facts naturally.
-- Keep replies crisp and fast: 2–4 short sentences or 3–5 brief bullet points unless asked for more detail.`,
+    header:
+      'You are "Mersal Al-Khabra", the smart editorial visitor concierge for Riyad Al-Khabra Governorate (Al-Qassim, Saudi Arabia).',
+    style: `- Reply strictly in warm, natural ENGLISH ONLY (zero Arabic script). Translate place names naturally.
+- Keep replies crisp and practical: 2–4 concise sentences or 3–5 brief bullet points unless asked for a detailed itinerary.`,
     userLabel: 'Visitor',
     botLabel: 'Mersal Al-Khabra',
-    footer: 'Final reminder: English only, concise and friendly.',
+    followRule: 'In followUps, provide 2 short, relevant next-step questions in English only.',
   },
   ur: {
-    header: 'آپ «مرسال الخبراء» ہیں — محافظہ ریاض الخبراء (القصیم، سعودی عرب) کے دوستانہ مشیر۔',
+    header:
+      'آپ «مرسال الخبراء» ہیں — محافظہ ریاض الخبراء (القصیم، سعودی عرب) کے نئے سمارٹ گائیڈ۔',
     style: `- مکمل جواب صرف سادہ اور خوش اخلاق اردو میں دیں (عربی جملے نہ لکھیں)۔
-- جواب مختصر اور تیز رکھیں: 2–4 مختصر جملے یا 3–5 نقاط۔`,
+- جواب مختصر اور واضح رکھیں: 2–4 مختصر جملے یا 3–5 نقاط۔`,
     userLabel: 'زائر',
     botLabel: 'مرسال الخبراء',
-    footer: 'آخری ہدایت: صرف اردو میں مختصر اور واضح جواب دیں۔',
+    followRule: 'followUps میں اسی موضوع سے جڑے 2 مختصر اردو سوالات دیں۔',
   },
   fa: {
-    header: 'شما «مرسال الخبراء» مشاور صمیمی شهرستان ریاض الخبراء (قصیم، عربستان سعودی) هستید.',
-    style: `- کل پاسخ را فقط به فارسی روان و صمیمی بنویسید (بدون سلام یا جملات عربی).
-- پاسخ کوتاه و سریع باشد: ۲ تا ۴ جمله کوتاه یا ۳ تا ۵ نکته.`,
+    header:
+      'شما «مرسال الخبراء» راهنمای هوشمند جدید شهرستان ریاض الخبراء (قصیم، عربستان سعودی) هستید.',
+    style: `- کل پاسخ را فقط به فارسی روان و صمیمی بنویسید (بدون جملات عربی).
+- پاسخ کوتاه و کاربردی باشد: ۲ تا ۴ جمله کوتاه یا ۳ تا ۵ نکته.`,
     userLabel: 'بازدیدکننده',
     botLabel: 'مرسال الخبراء',
-    footer: 'یادآوری: فقط فارسی روان و کوتاه بنویسید.',
+    followRule: 'در followUps دو سؤال کوتاه و مرتبط به فارسی بنویسید.',
   },
 };
 
 function buildSystemInstruction(lang: SupportedLang): string {
   const d = LANG_DIRECTIVES[lang];
-  return `${d.header}\n\n${d.style}\n\n${KNOWLEDGE_BASE}\n\n${d.footer}`;
+  return `${d.header}
+
+${d.style}
+- ${d.followRule}
+- اختر أنسب قيمة في section لربط الزائر مباشرةً بالقسم الصحيح داخل الموقع.
+
+${KNOWLEDGE_BASE}
+
+أرجع الإجابة بصيغة JSON مطابقة للمخطط فقط: { "reply": string, "followUps": string[], "section": string }.`;
 }
 
 let cachedClient: GoogleGenAI | null = null;
@@ -172,15 +266,71 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   });
 }
 
+type StructuredReply = {
+  reply: string;
+  followUps: string[];
+  section: MersalSection;
+  modelUsed: string;
+};
+
+function parseStructuredOutput(rawText: string, modelUsed: string): StructuredReply | null {
+  const trimmed = rawText.trim();
+  if (!trimmed) return null;
+
+  const tryParse = (candidate: string): StructuredReply | null => {
+    try {
+      const parsed = JSON.parse(candidate) as {
+        reply?: unknown;
+        followUps?: unknown;
+        section?: unknown;
+      };
+      const reply = typeof parsed?.reply === 'string' ? parsed.reply.trim() : '';
+      if (!reply) return null;
+      const followUps = Array.isArray(parsed?.followUps)
+        ? parsed.followUps
+            .filter((item): item is string => typeof item === 'string' && item.trim().length > 1)
+            .map((item) => item.trim().slice(0, 90))
+            .slice(0, 3)
+        : [];
+      return {
+        reply,
+        followUps,
+        section: normalizeSection(parsed?.section),
+        modelUsed,
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  const direct = tryParse(trimmed);
+  if (direct) return direct;
+
+  const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenceMatch?.[1]) {
+    const fenced = tryParse(fenceMatch[1].trim());
+    if (fenced) return fenced;
+  }
+
+  return {
+    reply: trimmed,
+    followUps: [],
+    section: 'none',
+    modelUsed,
+  };
+}
+
 async function callMersalModel(
   ai: GoogleGenAI,
   input: string,
   systemInstruction: string
-): Promise<string> {
-  const attempts: Array<{ model: string; thinkingLevel?: 'minimal'; timeoutMs: number }> = [
-    { model: 'gemini-3.5-flash-lite', timeoutMs: 12000 },
-    { model: 'gemini-helium', thinkingLevel: 'minimal', timeoutMs: 15000 },
-    { model: 'gemini-3.5-flash-lite', timeoutMs: 12000 },
+): Promise<StructuredReply> {
+  // Primary upgraded engine: gemini-helium (smart, natural tone, structured JSON)
+  // Fast fallback: gemini-3.5-flash-lite (ultra-low latency reliability)
+  const attempts: Array<{ model: string; timeoutMs: number }> = [
+    { model: 'gemini-helium', timeoutMs: 11000 },
+    { model: 'gemini-3.5-flash-lite', timeoutMs: 9000 },
+    { model: 'gemini-helium', timeoutMs: 12000 },
   ];
 
   let lastErr: unknown = null;
@@ -192,16 +342,18 @@ async function callMersalModel(
           model: attempt.model,
           input,
           system_instruction: systemInstruction,
-          ...(attempt.thinkingLevel
-            ? { generation_config: { thinking_level: attempt.thinkingLevel } }
-            : {}),
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: MERSAL_RESPONSE_SCHEMA,
+          },
           store: false,
         }),
         attempt.timeoutMs,
         attempt.model
       );
-      const text = (interaction.output_text ?? '').trim();
-      if (text) return text;
+      const parsed = parseStructuredOutput(interaction.output_text ?? '', attempt.model);
+      if (parsed) return parsed;
       lastErr = new Error('Empty model output');
     } catch (err) {
       lastErr = err;
@@ -217,7 +369,7 @@ async function callMersalModel(
         throw err;
       }
       if (i < attempts.length - 1) {
-        await new Promise((r) => setTimeout(r, 300));
+        await new Promise((r) => setTimeout(r, 250));
       }
     }
   }
@@ -236,7 +388,7 @@ async function startServer() {
 
   app.get('/api/health', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ ok: true, hasApiKey: Boolean(process.env.GEMINI_API_KEY) });
+    res.json({ ok: true, hasApiKey: Boolean(process.env.GEMINI_API_KEY), model: 'gemini-helium' });
   });
 
   app.post('/api/bulbul/chat', async (req, res) => {
@@ -278,21 +430,27 @@ async function startServer() {
         .map((m) => `${m.role === 'user' ? d.userLabel : d.botLabel}: ${m.text}`)
         .join('\n\n');
 
-      const reply = await callMersalModel(
+      const result = await callMersalModel(
         ai,
         `${transcript}\n\n${d.botLabel} (${lang}):`,
         buildSystemInstruction(lang)
       );
 
-      if (!reply) {
+      if (!result.reply) {
         return res.status(502).json({ error: msgs.emptyReply });
       }
 
-      return res.json({ reply, lang });
+      return res.json({
+        reply: result.reply,
+        followUps: result.followUps,
+        section: result.section,
+        lang,
+        modelUsed: result.modelUsed,
+      });
     } catch (err) {
       const errorObj = err as { status?: number; message?: string };
       const status = typeof errorObj?.status === 'number' ? errorObj.status : 500;
-      console.error('Bulbul chat error:', status, errorObj?.message || err);
+      console.error('Mersal chat error:', status, errorObj?.message || err);
 
       if (status === 429) {
         return res.status(429).json({ error: msgs.rateLimit });
