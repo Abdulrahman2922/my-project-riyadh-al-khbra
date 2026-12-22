@@ -1256,27 +1256,55 @@ export function generateStandaloneHtml(
       document.getElementById('bulbul-status').textContent = t('bulbulThinking');
       document.getElementById('bulbul-send-btn').disabled = true;
       renderBulbulMessages();
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 25000);
+
+      const attempt = async () => {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
+        try {
+          const res = await fetch('/api/bulbul/chat', {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              messages: bulbulMessages.filter(m => !m.isWelcome).map(m => ({ role: m.role, text: m.text })),
+              lang: currentLang
+            }),
+            signal: controller.signal
+          });
+          const raw = await res.text().catch(() => '');
+          let data = null;
+          const trimmed = raw.trim();
+          if (trimmed && (trimmed.startsWith('{') || trimmed.startsWith('['))) {
+            try { data = JSON.parse(trimmed); } catch (e) { data = null; }
+          }
+          if (res.ok && data && data.reply) return { ok: true, reply: data.reply, status: res.status };
+          if (data && data.error) return { ok: false, error: data.error, status: res.status };
+          if (res.status === 404 || res.status === 405) {
+            return { ok: false, status: res.status, error: currentLang === 'ar' ? 'خادم مرسال الخبراء غير متاح على هذا الرابط. افتح رابط الموقع المنشور الكامل.' : 'Mersal Al-Khabra server endpoint is unavailable on this URL.' };
+          }
+          if (res.redirected || res.status === 401 || res.status === 403) {
+            return { ok: false, status: res.status, error: currentLang === 'ar' ? 'انتهت جلسة المتصفح مؤقتاً. أعد تحميل الصفحة ثم جرّب مرة أخرى.' : 'Your browser session expired. Please refresh and try again.' };
+          }
+          return { ok: false, status: res.status, error: t('bulbulErrorFallback') };
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            return { ok: false, status: 408, error: currentLang === 'ar' ? 'استغرق الرد وقتاً أطول من المعتاد. حاول مرة أخرى.' : 'Request timed out. Please try again.' };
+          }
+          return { ok: false, status: 0, error: t('bulbulErrorFallback') };
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      };
+
       try {
-        const res = await fetch('/api/bulbul/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            messages: bulbulMessages.filter(m => !m.isWelcome).map(m => ({ role: m.role, text: m.text })),
-            lang: currentLang
-          }),
-          signal: controller.signal
-        });
-        const ct = res.headers.get('content-type') || '';
-        const data = ct.includes('application/json') ? await res.json().catch(() => ({})) : {};
-        if (!res.ok || !data.reply) throw new Error(data.error || t('bulbulErrorFallback'));
-        bulbulMessages.push({ role: 'assistant', text: data.reply });
-      } catch (err) {
-        const msg = (err && err.name === 'AbortError') ? t('bulbulErrorFallback') : ((err && err.message) ? err.message : t('bulbulErrorFallback'));
-        bulbulMessages.push({ role: 'assistant', text: msg });
+        let result = await attempt();
+        if (!result.ok && (result.status === 0 || result.status === 408 || result.status === 429 || result.status >= 500)) {
+          await new Promise(r => setTimeout(r, 450));
+          result = await attempt();
+        }
+        bulbulMessages.push({ role: 'assistant', text: result.ok && result.reply ? result.reply : (result.error || t('bulbulErrorFallback')) });
       } finally {
-        clearTimeout(timeoutId);
         bulbulLoading = false;
         document.getElementById('bulbul-avatar').classList.remove('thinking');
         document.getElementById('bulbul-status').textContent = t('bulbulStatusReady');

@@ -151,30 +151,55 @@ function buildGeminiClient() {
   return cachedClient;
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return new Promise<T>((resolve, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error(`${label} timed out after ${ms}ms`) as Error & { status?: number };
+      err.status = 504;
+      reject(err);
+    }, ms);
+    promise.then(
+      (val) => {
+        if (timer) clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        if (timer) clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 async function callMersalModel(
   ai: GoogleGenAI,
   input: string,
   systemInstruction: string
 ): Promise<string> {
-  const attempts: Array<{ model: string; thinkingLevel?: 'minimal' }> = [
-    { model: 'gemini-3.5-flash-lite' },
-    { model: 'gemini-helium', thinkingLevel: 'minimal' },
-    { model: 'gemini-3.5-flash-lite' },
+  const attempts: Array<{ model: string; thinkingLevel?: 'minimal'; timeoutMs: number }> = [
+    { model: 'gemini-3.5-flash-lite', timeoutMs: 12000 },
+    { model: 'gemini-helium', thinkingLevel: 'minimal', timeoutMs: 15000 },
+    { model: 'gemini-3.5-flash-lite', timeoutMs: 12000 },
   ];
 
   let lastErr: unknown = null;
   for (let i = 0; i < attempts.length; i++) {
     const attempt = attempts[i];
     try {
-      const interaction = await ai.interactions.create({
-        model: attempt.model,
-        input,
-        system_instruction: systemInstruction,
-        ...(attempt.thinkingLevel
-          ? { generation_config: { thinking_level: attempt.thinkingLevel } }
-          : {}),
-        store: false,
-      });
+      const interaction = await withTimeout(
+        ai.interactions.create({
+          model: attempt.model,
+          input,
+          system_instruction: systemInstruction,
+          ...(attempt.thinkingLevel
+            ? { generation_config: { thinking_level: attempt.thinkingLevel } }
+            : {}),
+          store: false,
+        }),
+        attempt.timeoutMs,
+        attempt.model
+      );
       const text = (interaction.output_text ?? '').trim();
       if (text) return text;
       lastErr = new Error('Empty model output');
@@ -192,7 +217,7 @@ async function callMersalModel(
         throw err;
       }
       if (i < attempts.length - 1) {
-        await new Promise((r) => setTimeout(r, 350));
+        await new Promise((r) => setTimeout(r, 300));
       }
     }
   }
@@ -202,12 +227,20 @@ async function callMersalModel(
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
+  app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (err instanceof SyntaxError && req.path.startsWith('/api/')) {
+      return res.status(400).json({ error: ERROR_MESSAGES.ar.empty });
+    }
+    return next(err);
+  });
 
   app.get('/api/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     res.json({ ok: true, hasApiKey: Boolean(process.env.GEMINI_API_KEY) });
   });
 
   app.post('/api/bulbul/chat', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     const body = (req.body ?? {}) as { messages?: unknown; lang?: unknown };
     const lang = normalizeLang(body?.lang);
     const msgs = ERROR_MESSAGES[lang];
@@ -269,6 +302,11 @@ async function startServer() {
       }
       return res.status(500).json({ error: msgs.generic });
     }
+  });
+
+  app.all('/api/*', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(404).json({ error: 'API route not found' });
   });
 
   if (!isProduction) {

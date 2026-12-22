@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { RotateCcw, Send, Sparkles, TriangleAlert } from 'lucide-react';
 import { LangCode, TranslationDict } from '../i18n/translations';
+import { sendMersalMessage } from '../utils/mersalChat';
 import { PalmMascot } from './PalmMascot';
 
 interface BulbulAdvisorProps {
@@ -21,6 +22,7 @@ export function BulbulAdvisor({ t, lang }: BulbulAdvisorProps) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [lastFailedHistory, setLastFailedHistory] = useState<ChatItem[] | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -44,6 +46,35 @@ export function BulbulAdvisor({ t, lang }: BulbulAdvisorProps) {
 
   const suggestions = [t.bulbulSug1, t.bulbulSug2, t.bulbulSug3, t.bulbulSug4];
 
+  const runRequest = async (historyToSend: ChatItem[]) => {
+    setErrorMsg(null);
+    setLastFailedHistory(null);
+    setLoading(true);
+    try {
+      const apiMessages = historyToSend
+        .filter((m) => m.id !== 'welcome')
+        .map((m) => ({ role: m.role, text: m.text }));
+
+      const result = await sendMersalMessage(apiMessages, lang, t.bulbulErrorFallback);
+      if (!result.ok || !result.reply) {
+        setErrorMsg(result.error || t.bulbulErrorFallback);
+        setLastFailedHistory(historyToSend);
+        return;
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          text: result.reply as string,
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const sendMessage = async (rawText: string) => {
     const text = rawText.trim();
     if (!text || loading) return;
@@ -57,67 +88,7 @@ export function BulbulAdvisor({ t, lang }: BulbulAdvisorProps) {
     const nextHistory = [...messages, userMsg];
     setMessages(nextHistory);
     setInput('');
-    setErrorMsg(null);
-    setLoading(true);
-
-    const callApi = async () => {
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 25000);
-      try {
-        const apiMessages = nextHistory
-          .filter((m) => m.id !== 'welcome')
-          .map((m) => ({ role: m.role, text: m.text }));
-
-        const res = await fetch('/api/bulbul/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: apiMessages, lang }),
-          signal: controller.signal,
-        });
-
-        const contentType = res.headers.get('content-type') || '';
-        const data = contentType.includes('application/json')
-          ? ((await res.json().catch(() => ({}))) as { reply?: string; error?: string })
-          : {};
-
-        return { ok: res.ok && Boolean(data.reply), status: res.status, data };
-      } finally {
-        window.clearTimeout(timeoutId);
-      }
-    };
-
-    try {
-      let result = await callApi();
-      if (!result.ok && (result.status === 0 || result.status >= 500 || result.status === 429)) {
-        await new Promise((r) => window.setTimeout(r, 450));
-        result = await callApi();
-      }
-
-      if (!result.ok || !result.data.reply) {
-        throw new Error(result.data.error || t.bulbulErrorFallback);
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          text: result.data.reply as string,
-        },
-      ]);
-    } catch (err) {
-      const isAbort = err instanceof Error && err.name === 'AbortError';
-      const isNetwork = err instanceof TypeError;
-      const msg =
-        isAbort || isNetwork
-          ? t.bulbulErrorFallback
-          : err instanceof Error && err.message
-            ? err.message
-            : t.bulbulErrorFallback;
-      setErrorMsg(msg);
-    } finally {
-      setLoading(false);
-    }
+    await runRequest(nextHistory);
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -128,6 +99,7 @@ export function BulbulAdvisor({ t, lang }: BulbulAdvisorProps) {
   const handleReset = () => {
     setMessages([{ id: 'welcome', role: 'assistant', text: t.bulbulWelcome }]);
     setErrorMsg(null);
+    setLastFailedHistory(null);
     setInput('');
     inputRef.current?.focus();
   };
@@ -289,10 +261,23 @@ export function BulbulAdvisor({ t, lang }: BulbulAdvisorProps) {
             {errorMsg && (
               <div
                 role="alert"
-                className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs md:text-sm flex items-start gap-2.5"
+                className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs md:text-sm flex flex-wrap items-center justify-between gap-2.5"
               >
-                <TriangleAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{errorMsg}</span>
+                <div className="flex items-start gap-2.5">
+                  <TriangleAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{errorMsg}</span>
+                </div>
+                {lastFailedHistory && (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => void runRequest(lastFailedHistory)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#991B1B] bg-white border border-[#FECACA] hover:bg-[#FEE2E2] rounded-md cursor-pointer shrink-0"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{lang === 'ar' ? 'إعادة المحاولة' : lang === 'ur' ? 'دوبارہ کوشش' : lang === 'fa' ? 'تلاش مجدد' : 'Retry'}</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
