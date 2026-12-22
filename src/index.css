@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif-ar: "Amiri", Georgia, serif;
+  --font-sans-ar: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #F8F7F4;
+  --color-surface: #FFFFFF;
+  --color-sand: #EFECE5;
+  --color-line: #DFDAD0;
+  --color-ink: #1A1816;
+  --color-muted: #5C574F;
+  --color-palm: #1B4332;
+  --color-palm-hover: #143325;
+  --color-ochre: #8A6035;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans-ar);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  body {
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-serif-ar);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-palm);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes palm-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes palm-crown-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes palm-crown-fast {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes palm-thinking {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-5px) scale(1.04); }
+}
+
+@keyframes palm-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+.palm-float {
+  animation: palm-float 4.5s ease-in-out infinite;
+}
+
+.palm-crown-sway {
+  animation: palm-crown-sway 3.8s ease-in-out infinite;
+  transform-box: view-box;
+}
+
+.palm-crown-fast {
+  animation: palm-crown-fast 1.1s ease-in-out infinite;
+  transform-box: view-box;
+}
+
+.palm-thinking {
+  animation: palm-thinking 0.9s ease-in-out infinite;
+}
+
+.palm-ring {
+  animation: palm-ring 2.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
