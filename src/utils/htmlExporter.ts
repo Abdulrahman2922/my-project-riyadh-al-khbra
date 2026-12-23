@@ -236,6 +236,11 @@ export function generateStandaloneHtml(
     .sub-kpi span { font-size: 12px; color: var(--muted); }
     .admin-lock-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; transition: color 0.18s ease, border-color 0.18s ease; }
     .admin-lock-btn:hover { color: var(--palm); border-color: var(--palm); }
+    .live-bar { background: var(--sand); border-bottom: 1px solid var(--line); font-size: 12px; }
+    .live-bar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 6px 0; }
+    .live-btn { display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px; margin: 0 -8px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-family: inherit; font-size: 12px; cursor: pointer; }
+    .live-btn:hover { background: #E4DFD4; }
+    .live-sep { border-inline-start: 1px solid var(--line); padding-inline-start: 8px; color: var(--ochre); font-weight: 600; font-size: 11px; }
   </style>
 </head>
 <body>
@@ -252,14 +257,30 @@ export function generateStandaloneHtml(
       </nav>
       <div class="header-actions">
         <select id="lang-switcher" class="lang-select" aria-label="Language" onchange="changeLang(this.value)">
-          <option value="ar">العربية</option>
-          <option value="en">English</option>
-          <option value="ur">اردو</option>
-          <option value="fa">فارسی</option>
+          <option value="ar">AR</option>
+          <option value="en">EN</option>
+          <option value="ur">UR</option>
+          <option value="fa">FA</option>
         </select>
       </div>
     </div>
   </header>
+
+  <div class="live-bar">
+    <div class="container live-bar-inner">
+      <button type="button" class="live-btn" id="live-date-btn" onclick="toggleCalendarMode()">
+        <span aria-hidden="true">📅</span>
+        <span id="live-date-text" class="tabular" style="font-weight:600;"></span>
+        <span id="live-date-mode" class="live-sep"></span>
+      </button>
+      <button type="button" class="live-btn" id="live-weather-btn" onclick="fetchStandaloneWeather()">
+        <span id="live-weather-icon" aria-hidden="true">☀️</span>
+        <strong id="live-weather-temp" class="tabular" dir="ltr"></strong>
+        <span id="live-weather-cond" style="color:var(--muted);"></span>
+        <span class="live-sep" data-t="weatherCity"></span>
+      </button>
+    </div>
+  </div>
 
   <main id="top">
     <!-- FULL-BLEED AUTO-ROTATING HERO SLIDESHOW (7 photos, 3s) -->
@@ -731,6 +752,8 @@ export function generateStandaloneHtml(
       currentLang = INITIAL_DATA.translations[code] ? code : 'ar';
       localStorage.setItem(LANG_KEY, currentLang);
       applyTranslations();
+      renderLiveDate();
+      renderStandaloneWeather();
       renderHeroSlides();
       renderStatic();
       if (sessionStorage.getItem(SESSION_KEY) === '1') {
@@ -780,7 +803,7 @@ export function generateStandaloneHtml(
         }).join('');
 
       const teamList = INITIAL_DATA.team[currentLang] || INITIAL_DATA.team.ar;
-      const teamPhotos = ['./assets/aistudio/image_8ac81379.png', './assets/aistudio/image_34de6c56.png', null];
+      const teamPhotos = ['./assets/aistudio/image_8ac81379.png', './assets/aistudio/image_3bd59dab.png', './assets/aistudio/image_4bfb8567.png'];
       document.getElementById('team-modal-list').innerHTML = teamList
         .map((name, i) => {
           const avatar = teamPhotos[i]
@@ -1133,7 +1156,83 @@ export function generateStandaloneHtml(
     }
     setInterval(() => { if (!heroPaused) heroStep(1); }, 3000);
 
+    let calendarMode = localStorage.getItem('rk_date_calendar_v1') === 'gregorian' ? 'gregorian' : 'hijri';
+    let lastWeather = null;
+    function renderLiveDate() {
+      const txtEl = document.getElementById('live-date-text');
+      const modeEl = document.getElementById('live-date-mode');
+      const btn = document.getElementById('live-date-btn');
+      if (!txtEl || !modeEl) return;
+      const base = currentLang === 'ar' ? 'ar-SA' : currentLang === 'ur' ? 'ur-PK' : currentLang === 'fa' ? 'fa-IR' : 'en-GB';
+      const cal = calendarMode === 'hijri' ? 'islamic-umalqura' : 'gregory';
+      try {
+        txtEl.textContent = new Intl.DateTimeFormat(base + '-u-ca-' + cal + '-nu-latn', {
+          weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh'
+        }).format(new Date());
+      } catch (e) {
+        txtEl.textContent = new Date().toLocaleDateString(base);
+      }
+      modeEl.textContent = calendarMode === 'hijri' ? t('calHijri') : t('calGregorian');
+      if (btn) btn.setAttribute('title', t('calToggleTitle'));
+    }
+    function toggleCalendarMode() {
+      calendarMode = calendarMode === 'hijri' ? 'gregorian' : 'hijri';
+      try { localStorage.setItem('rk_date_calendar_v1', calendarMode); } catch (e) {}
+      renderLiveDate();
+    }
+    function weatherCondStandalone(code, isDay) {
+      const map = {
+        ar: { c0d: 'صحو', c0n: 'سماء صافية', c12: 'غائم جزئياً', c3: 'غائم', fog: 'ضباب', rain: 'مطر', storm: 'عاصفة رعدية' },
+        en: { c0d: 'Clear', c0n: 'Clear night', c12: 'Partly cloudy', c3: 'Overcast', fog: 'Foggy', rain: 'Rain', storm: 'Thunderstorm' },
+        ur: { c0d: 'صاف', c0n: 'صاف رات', c12: 'جزوی ابر آلود', c3: 'ابر آلود', fog: 'دھند', rain: 'بارش', storm: 'گرج چمک' },
+        fa: { c0d: 'صاف', c0n: 'آسمان صاف', c12: 'نیمه‌ابری', c3: 'ابری', fog: 'مه', rain: 'باران', storm: 'رعد و برق' }
+      };
+      const d = map[currentLang] || map.ar;
+      if (code === 0) return [isDay ? '☀️' : '🌙', isDay ? d.c0d : d.c0n];
+      if (code === 1 || code === 2) return ['⛅', d.c12];
+      if (code === 3) return ['☁️', d.c3];
+      if (code === 45 || code === 48) return ['🌫️', d.fog];
+      if (code >= 95) return ['⛈️', d.storm];
+      if (code >= 51) return ['🌧️', d.rain];
+      return ['⛅', d.c12];
+    }
+    function renderStandaloneWeather() {
+      const iconEl = document.getElementById('live-weather-icon');
+      const tempEl = document.getElementById('live-weather-temp');
+      const condEl = document.getElementById('live-weather-cond');
+      if (!iconEl || !tempEl || !condEl) return;
+      if (!lastWeather) {
+        tempEl.textContent = '';
+        condEl.textContent = t('weatherUnavailable');
+        return;
+      }
+      const pair = weatherCondStandalone(lastWeather.weatherCode, lastWeather.isDay);
+      iconEl.textContent = pair[0];
+      tempEl.textContent = lastWeather.tempC + '°C';
+      condEl.textContent = pair[1];
+    }
+    async function fetchStandaloneWeather() {
+      const condEl = document.getElementById('live-weather-cond');
+      if (condEl) condEl.textContent = t('weatherLoading');
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=26.0686&longitude=43.5413&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&timezone=Asia%2FRiyadh');
+        const json = await res.json();
+        if (json && json.current && typeof json.current.temperature_2m === 'number') {
+          lastWeather = {
+            tempC: Math.round(json.current.temperature_2m),
+            weatherCode: Number(json.current.weather_code || 0),
+            isDay: json.current.is_day !== 0
+          };
+        }
+      } catch (e) {}
+      renderStandaloneWeather();
+    }
+    setInterval(renderLiveDate, 60000);
+    setInterval(fetchStandaloneWeather, 1800000);
+
     applyTranslations();
+    renderLiveDate();
+    fetchStandaloneWeather();
     renderHeroSlides();
     renderStatic();
   </script>

@@ -3,14 +3,15 @@ export type LangCode = 'ar' | 'en' | 'ur' | 'fa';
 export interface LanguageOption {
   code: LangCode;
   label: string;
+  fullName: string;
   dir: 'rtl' | 'ltr';
 }
 
 export const LANGUAGES: LanguageOption[] = [
-  { code: 'ar', label: 'العربية', dir: 'rtl' },
-  { code: 'en', label: 'English', dir: 'ltr' },
-  { code: 'ur', label: 'اردو', dir: 'rtl' },
-  { code: 'fa', label: 'فارسی', dir: 'rtl' },
+  { code: 'ar', label: 'AR', fullName: 'العربية', dir: 'rtl' },
+  { code: 'en', label: 'EN', fullName: 'English', dir: 'ltr' },
+  { code: 'ur', label: 'UR', fullName: 'اردو', dir: 'rtl' },
+  { code: 'fa', label: 'FA', fullName: 'فارسی', dir: 'rtl' },
 ];
 
 export const STUDENT_TEAM = [
@@ -205,6 +206,18 @@ export interface TranslationDict {
   adminSubWrongAccount: string;
   adminSubSyncError: string;
   adminSubLiveConnected: string;
+  adminSubRefreshBtn: string;
+  adminSubPasscodeHint: string;
+  calHijri: string;
+  calGregorian: string;
+  calToggleTitle: string;
+  weatherCity: string;
+  weatherLoading: string;
+  weatherUnavailable: string;
+  weatherHumidity: string;
+  weatherWind: string;
+  weatherRefresh: string;
+  weatherUpdated: string;
 }
 
 export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
@@ -403,6 +416,18 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     adminSubWrongAccount: 'هذا الحساب غير مصرح له بعرض الطلبات. يرجى تسجيل الدخول بحساب المشرف المعتمد.',
     adminSubSyncError: 'تعذّر تحميل الطلبات حالياً. يرجى المحاولة مرة أخرى.',
     adminSubLiveConnected: 'متصل مباشرةً',
+    adminSubRefreshBtn: 'تحديث',
+    adminSubPasscodeHint: 'تظهر الشكاوى والطلبات فوراً هنا بدون تسجيل الدخول بحساب Google.',
+    calHijri: 'هجري',
+    calGregorian: 'ميلادي',
+    calToggleTitle: 'اضغط للتبديل بين التاريخ الهجري والميلادي',
+    weatherCity: 'رياض الخبراء',
+    weatherLoading: 'جارٍ تحديث الطقس...',
+    weatherUnavailable: 'الطقس غير متاح حالياً',
+    weatherHumidity: 'الرطوبة',
+    weatherWind: 'الرياح',
+    weatherRefresh: 'تحديث الطقس',
+    weatherUpdated: 'آخر تحديث',
   },
   en: {
     siteName: 'Riyad Al-Khabra',
@@ -599,6 +624,18 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     adminSubWrongAccount: 'This account is not authorized to view submissions. Please sign in with the admin account.',
     adminSubSyncError: 'Could not load submissions right now. Please try again.',
     adminSubLiveConnected: 'Live sync active',
+    adminSubRefreshBtn: 'Refresh',
+    adminSubPasscodeHint: 'Complaints and requests appear here immediately without Google sign-in.',
+    calHijri: 'Hijri',
+    calGregorian: 'Gregorian',
+    calToggleTitle: 'Click to switch between Hijri and Gregorian dates',
+    weatherCity: 'Riyad Al-Khabra',
+    weatherLoading: 'Updating weather...',
+    weatherUnavailable: 'Weather unavailable',
+    weatherHumidity: 'Humidity',
+    weatherWind: 'Wind',
+    weatherRefresh: 'Refresh weather',
+    weatherUpdated: 'Updated',
   },
   ur: {
     siteName: 'ریاض الخبراء',
@@ -790,6 +827,18 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     adminSubWrongAccount: 'یہ اکاؤنٹ درخواستیں دیکھنے کا مجاز نہیں ہے۔ براہ کرم ایڈمن اکاؤنٹ سے سائن ان کریں۔',
     adminSubSyncError: 'اس وقت درخواستیں لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔',
     adminSubLiveConnected: 'براہ راست منسلک',
+    adminSubRefreshBtn: 'تازہ کریں',
+    adminSubPasscodeHint: 'شکایات اور درخواستیں Google سائن ان کے بغیر فوراً یہاں ظاہر ہوتی ہیں۔',
+    calHijri: 'ہجری',
+    calGregorian: 'عیسوی',
+    calToggleTitle: 'ہجری اور عیسوی تاریخ تبدیل کرنے کے لیے کلک کریں',
+    weatherCity: 'ریاض الخبراء',
+    weatherLoading: 'موسم اپڈیٹ ہو رہا ہے...',
+    weatherUnavailable: 'موسم دستیاب نہیں',
+    weatherHumidity: 'نمی',
+    weatherWind: 'ہوا',
+    weatherRefresh: 'موسم تازہ کریں',
+    weatherUpdated: 'آخری اپڈیٹ',
   },
   fa: {
     siteName: 'ریاض الخبراء',
@@ -981,5 +1030,17 @@ export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
     adminSubWrongAccount: 'این حساب مجاز به مشاهده درخواست‌ها نیست. لطفاً با حساب مدیر وارد شوید.',
     adminSubSyncError: 'بارگذاری درخواست‌ها انجام نشد. دوباره تلاش کنید.',
     adminSubLiveConnected: 'متصل به‌صورت زنده',
+    adminSubRefreshBtn: 'بروزرسانی',
+    adminSubPasscodeHint: 'شکایات و درخواست‌ها بدون نیاز به ورود Google فوراً اینجا نمایش داده می‌شوند.',
+    calHijri: 'هجری',
+    calGregorian: 'میلادی',
+    calToggleTitle: 'برای جابه‌جایی بین تاریخ هجری و میلادی کلیک کنید',
+    weatherCity: 'ریاض الخبراء',
+    weatherLoading: 'در حال بروزرسانی هوا...',
+    weatherUnavailable: 'هوا در دسترس نیست',
+    weatherHumidity: 'رطوبت',
+    weatherWind: 'باد',
+    weatherRefresh: 'بروزرسانی هوا',
+    weatherUpdated: 'آخرین بروزرسانی',
   },
 };

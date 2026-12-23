@@ -64,11 +64,12 @@ export function Header({ t, lang, onChangeLang, onOpenTeam }: HeaderProps) {
             <select
               id="lang-select"
               value={lang}
+              aria-label="Language"
               onChange={(e) => onChangeLang(e.target.value as LangCode)}
-              className="bg-transparent text-xs font-medium text-[#1A1816] focus:outline-none cursor-pointer"
+              className="bg-transparent text-xs font-bold tracking-wider text-[#1A1816] focus:outline-none cursor-pointer"
             >
               {LANGUAGES.map((item) => (
-                <option key={item.code} value={item.code}>
+                <option key={item.code} value={item.code} title={item.fullName}>
                   {item.label}
                 </option>
               ))}

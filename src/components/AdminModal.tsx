@@ -32,6 +32,7 @@ import {
   VideoItem,
 } from '../types/content';
 import { ADMIN_SESSION_KEY, verifyAdminPasscode } from '../utils/auth';
+import { clearAdminToken, unlockAdminServer } from '../utils/adminApi';
 import { downloadTextFile, generateStandaloneHtml } from '../utils/htmlExporter';
 import { HeroOverrides } from '../utils/siteContentStore';
 import { markOwnerDevice } from '../utils/visitorStats';
@@ -46,6 +47,9 @@ interface AdminModalProps {
   visitorCount: number | null;
   authUser: User | null;
   isFirebaseAdmin: boolean;
+  hasSubmissionsAccess: boolean;
+  onAdminTokenChange: (token: string | null) => void;
+  onRefreshSubmissions: () => Promise<void>;
   submissionsError: string | null;
   onAdminSignIn: () => Promise<void>;
   onAdminSignOut: () => Promise<void>;
@@ -95,6 +99,9 @@ export function AdminModal({
   visitorCount,
   authUser,
   isFirebaseAdmin,
+  hasSubmissionsAccess,
+  onAdminTokenChange,
+  onRefreshSubmissions,
   submissionsError,
   onAdminSignIn,
   onAdminSignOut,
@@ -152,10 +159,13 @@ export function AdminModal({
   const [sourceFeedback, setSourceFeedback] = useState('');
   const [exportFeedback, setExportFeedback] = useState('');
   const [subFilter, setSubFilter] = useState<'الكل' | ServiceRequestStatus>('الكل');
-  const [signingIn, setSigningIn] = useState(false);
   const [subActionError, setSubActionError] = useState('');
+  const [refreshingSubs, setRefreshingSubs] = useState(false);
   const [resettingVisitors, setResettingVisitors] = useState(false);
   const [visitorsResetMsg, setVisitorsResetMsg] = useState('');
+  const [inlinePass, setInlinePass] = useState('');
+  const [inlinePassErr, setInlinePassErr] = useState('');
+  const [inlineVerifying, setInlineVerifying] = useState(false);
 
   useEffect(() => {
     setSheetUrlInput(dataState.sheetUrl);
@@ -237,9 +247,16 @@ export function AdminModal({
     setVerifying(true);
     setAuthError('');
     try {
-      const ok = await verifyAdminPasscode(passcode);
+      let token: string | null = null;
+      try {
+        token = await unlockAdminServer(passcode);
+      } catch {
+        token = null;
+      }
+      const ok = Boolean(token) || (await verifyAdminPasscode(passcode));
       if (ok) {
         markOwnerDevice();
+        if (token) onAdminTokenChange(token);
         setUnlocked(true);
         setPasscode('');
         try {
@@ -256,6 +273,8 @@ export function AdminModal({
   };
 
   const handleLock = () => {
+    clearAdminToken();
+    onAdminTokenChange(null);
     setUnlocked(false);
     setPasscode('');
     setAuthError('');
@@ -468,7 +487,7 @@ export function AdminModal({
                   ['timeline', t.navHistory],
                   ['videos', lang === 'ar' ? 'المرئيات' : lang === 'ur' ? 'ویڈیوز' : lang === 'fa' ? 'ویدیوها' : 'Videos'],
                   ['hero', lang === 'ar' ? 'الواجهة' : lang === 'ur' ? 'مرکزی صفحہ' : lang === 'fa' ? 'صفحه اول' : 'Hero'],
-                  ['submissions', isFirebaseAdmin ? `${t.adminTabSubmissions} (${submissions.length})` : t.adminTabSubmissions],
+                  ['submissions', hasSubmissionsAccess ? `${t.adminTabSubmissions} (${submissions.length})` : t.adminTabSubmissions],
                   ['source', t.adminTabSource],
                   ['export', t.adminTabExport],
                 ] as const
@@ -752,15 +771,23 @@ export function AdminModal({
                     ).toFixed(1)
                   : '—';
 
-              const handleGoogleSignIn = async () => {
-                setSigningIn(true);
-                setSubActionError('');
+              const handleInlineUnlock = async (e: FormEvent) => {
+                e.preventDefault();
+                setInlineVerifying(true);
+                setInlinePassErr('');
                 try {
-                  await onAdminSignIn();
+                  const token = await unlockAdminServer(inlinePass);
+                  if (token) {
+                    markOwnerDevice();
+                    onAdminTokenChange(token);
+                    setInlinePass('');
+                  } else {
+                    setInlinePassErr(t.adminWrongPass);
+                  }
                 } catch {
-                  setSubActionError(t.adminSubSyncError);
+                  setInlinePassErr(t.adminSubSyncError);
                 } finally {
-                  setSigningIn(false);
+                  setInlineVerifying(false);
                 }
               };
 
@@ -789,23 +816,40 @@ export function AdminModal({
                       <h3 className="font-display text-2xl font-bold text-[#1A1816] mb-1">
                         {t.adminSubHeading}
                       </h3>
-                      <p className="text-sm text-[#5C574F]">{t.adminSubDesc}</p>
+                      <p className="text-sm text-[#5C574F]">{t.adminSubPasscodeHint}</p>
                     </div>
-                    {authUser && (
-                      <div className="flex items-center gap-2 text-xs">
-                        <span className="text-[#1B4332] font-medium">
-                          {isFirebaseAdmin ? `${t.adminSubLiveConnected} · ` : ''}
-                          {authUser.email}
-                        </span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      {hasSubmissionsAccess && (
+                        <button
+                          type="button"
+                          disabled={refreshingSubs}
+                          onClick={async () => {
+                            setRefreshingSubs(true);
+                            try {
+                              await onRefreshSubmissions();
+                            } finally {
+                              setRefreshingSubs(false);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#DFDAD0] bg-[#F8F7F4] rounded-md text-[#1A1816] hover:bg-[#EFECE5] disabled:opacity-50 cursor-pointer"
+                        >
+                          <RefreshCw
+                            className={`w-3.5 h-3.5 text-[#1B4332] ${refreshingSubs ? 'animate-spin' : ''}`}
+                            aria-hidden="true"
+                          />
+                          <span>{t.adminSubRefreshBtn}</span>
+                        </button>
+                      )}
+                      {authUser && (
                         <button
                           type="button"
                           onClick={() => onAdminSignOut()}
-                          className="px-2.5 py-1 border border-[#DFDAD0] rounded-md text-[#5C574F] hover:text-[#1A1816] cursor-pointer"
+                          className="px-2.5 py-1.5 border border-[#DFDAD0] rounded-md text-[#5C574F] hover:text-[#1A1816] cursor-pointer"
                         >
                           {t.adminSubSignOutBtn}
                         </button>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#DFDAD0] rounded-lg bg-[#F8F7F4]">
@@ -846,46 +890,56 @@ export function AdminModal({
                     </div>
                     <div className="p-4 border-s border-[#DFDAD0]">
                       <p className="font-display text-2xl font-bold text-[#1A1816] tabular-nums">
-                        {isFirebaseAdmin ? submissions.length : '—'}
+                        {hasSubmissionsAccess ? submissions.length : '—'}
                       </p>
                       <p className="text-xs text-[#5C574F]">{t.adminSubTotal}</p>
                     </div>
                     <div className="p-4 border-t sm:border-t-0 sm:border-s border-[#DFDAD0]">
                       <p className="font-display text-2xl font-bold text-[#991B1B] tabular-nums">
-                        {isFirebaseAdmin ? newCount : '—'}
+                        {hasSubmissionsAccess ? newCount : '—'}
                       </p>
                       <p className="text-xs text-[#5C574F]">{t.adminSubNew}</p>
                     </div>
                     <div className="p-4 border-t sm:border-t-0 border-s border-[#DFDAD0]">
                       <p className="font-display text-2xl font-bold text-[#1B4332] tabular-nums flex items-center gap-1.5">
-                        <span>{isFirebaseAdmin ? avgRating : '—'}</span>
+                        <span>{hasSubmissionsAccess ? avgRating : '—'}</span>
                         <Star className="w-4 h-4 fill-[#D97706] text-[#D97706]" aria-hidden="true" />
                       </p>
                       <p className="text-xs text-[#5C574F]">{t.adminSubAvg}</p>
                     </div>
                   </div>
 
-                  {!isFirebaseAdmin ? (
-                    <div className="p-6 rounded-lg border border-[#DFDAD0] bg-[#F8F7F4] space-y-4">
-                      <p className="text-sm text-[#1A1816] leading-relaxed">
-                        {authUser ? t.adminSubWrongAccount : t.adminSubSignInPrompt}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-3">
+                  {!hasSubmissionsAccess ? (
+                    <form
+                      onSubmit={handleInlineUnlock}
+                      className="p-6 rounded-lg border border-[#DFDAD0] bg-[#F8F7F4] space-y-3 max-w-md"
+                    >
+                      <p className="text-sm text-[#1A1816] leading-relaxed">{t.adminLockPrompt}</p>
+                      <div className="flex gap-2">
+                        <input
+                          type="password"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={inlinePass}
+                          onChange={(e) => setInlinePass(e.target.value)}
+                          placeholder={t.adminPassPlaceholder}
+                          className="flex-1 px-3 py-2 text-sm bg-[#FFFFFF] border border-[#DFDAD0] rounded-md text-[#1A1816]"
+                          required
+                        />
                         <button
-                          type="button"
-                          disabled={signingIn}
-                          onClick={handleGoogleSignIn}
-                          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#1B4332] hover:bg-[#143325] disabled:opacity-60 rounded-md cursor-pointer"
+                          type="submit"
+                          disabled={inlineVerifying}
+                          className="px-4 py-2 text-xs font-semibold text-white bg-[#1B4332] hover:bg-[#143325] disabled:opacity-60 rounded-md cursor-pointer"
                         >
-                          <span>{signingIn ? t.adminVerifying : t.adminSubSignInBtn}</span>
+                          {inlineVerifying ? t.adminVerifying : t.adminUnlockBtn}
                         </button>
                       </div>
-                      {subActionError && (
+                      {inlinePassErr && (
                         <p role="alert" className="text-xs font-medium text-[#991B1B]">
-                          {subActionError}
+                          {inlinePassErr}
                         </p>
                       )}
-                    </div>
+                    </form>
                   ) : (
                     <>
                       {(submissionsError || subActionError) && (

@@ -12,8 +12,8 @@ interface TeamModalProps {
 
 const STUDENT_PHOTOS: Array<string | null> = [
   '/assets/aistudio/image_8ac81379.png',
-  '/assets/aistudio/image_34de6c56.png',
-  null,
+  '/assets/aistudio/image_3bd59dab.png',
+  '/assets/aistudio/image_4bfb8567.png',
 ];
 
 export function TeamModal({ open, onClose, t, lang }: TeamModalProps) {

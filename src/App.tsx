@@ -13,6 +13,7 @@ import { AdminModal } from './components/AdminModal';
 import { ArticleModal } from './components/ArticleModal';
 import { Header } from './components/Header';
 import { HeroSlideshow } from './components/HeroSlideshow';
+import { LiveInfoBar } from './components/LiveInfoBar';
 import { NeighborhoodsSection } from './components/NeighborhoodsSection';
 import { SafeImage } from './components/SafeImage';
 import { ServicesSection } from './components/ServicesSection';
@@ -44,6 +45,12 @@ import {
   TimelineEvent,
   VideoItem,
 } from './types/content';
+import {
+  createServerSubmission,
+  deleteServerSubmission,
+  fetchAdminSubmissions,
+  updateServerSubmissionStatus,
+} from './utils/adminApi';
 import {
   CreateSubmissionInput,
   createSubmission,
@@ -145,14 +152,17 @@ export default function App() {
     lastSyncedAt: null,
     errorMessage: null,
   }));
-  const [submissions, setSubmissions] = useState<ServiceSubmission[]>([]);
+  const [serverSubmissions, setServerSubmissions] = useState<ServiceSubmission[]>([]);
+  const [cloudSubmissions, setCloudSubmissions] = useState<ServiceSubmission[]>([]);
   const [submissionsError, setSubmissionsError] = useState<string | null>(null);
   const [visitorCount, setVisitorCount] = useState<number | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [adminToken, setAdminToken] = useState<string | null>(null);
   const isFirebaseAdmin = Boolean(
     authUser && authUser.emailVerified && authUser.email === ADMIN_EMAIL
   );
+  const hasSubmissionsAccess = Boolean(adminToken || isFirebaseAdmin);
   const [loadingNews, setLoadingNews] = useState<boolean>(false);
 
   const [selectedCategory, setSelectedCategory] = useState<'الكل' | ArticleCategory>('الكل');
@@ -186,23 +196,66 @@ export default function App() {
     void recordVisitOnce(isOwnerEmail);
   }, [authReady, isOwnerEmail]);
 
+  const loadServerSubmissions = async (token: string) => {
+    try {
+      const items = await fetchAdminSubmissions(token);
+      setServerSubmissions(items);
+      setSubmissionsError(null);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'UNAUTHORIZED') {
+        setAdminToken(null);
+        setServerSubmissions([]);
+      } else {
+        setSubmissionsError(t.adminSubSyncError);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!adminToken) {
+      setServerSubmissions([]);
+      return;
+    }
+    void loadServerSubmissions(adminToken);
+    if (!adminOpen) return;
+    const id = window.setInterval(() => {
+      void loadServerSubmissions(adminToken);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [adminToken, adminOpen]);
+
   useEffect(() => {
     if (!authReady || !isFirebaseAdmin) {
-      setSubmissions([]);
-      setSubmissionsError(null);
+      setCloudSubmissions([]);
       return;
     }
     const unsub = subscribeSubmissions(
       (rows) => {
-        setSubmissions(rows);
+        setCloudSubmissions(rows);
         setSubmissionsError(null);
       },
       () => {
-        setSubmissionsError(t.adminSubSyncError);
+        if (!adminToken) setSubmissionsError(t.adminSubSyncError);
       }
     );
     return unsub;
-  }, [authReady, isFirebaseAdmin, t.adminSubSyncError]);
+  }, [authReady, isFirebaseAdmin, adminToken, t.adminSubSyncError]);
+
+  const submissions = useMemo(() => {
+    const merged: ServiceSubmission[] = [];
+    const seenIds = new Set<string>();
+    const seenFingerprints = new Set<string>();
+    for (const item of [...serverSubmissions, ...cloudSubmissions]) {
+      const fp = `${item.type}|${item.subject}|${item.details}`;
+      if (seenIds.has(item.id) || seenFingerprints.has(fp)) continue;
+      seenIds.add(item.id);
+      seenFingerprints.add(fp);
+      merged.push(item);
+    }
+    return merged.sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }, [serverSubmissions, cloudSubmissions]);
 
   useEffect(() => {
     const initialSheetUrl = loadSheetUrl();
@@ -346,15 +399,42 @@ export default function App() {
   };
 
   const handleAddSubmission = async (input: CreateSubmissionInput): Promise<ServiceSubmission> => {
-    return createSubmission(input);
+    const saved = await createServerSubmission(input);
+    // Keep live admin inbox in sync immediately if currently unlocked
+    if (adminToken) {
+      setServerSubmissions((prev) => [saved, ...prev.filter((item) => item.id !== saved.id)]);
+    }
+    // Also mirror best-effort to Firestore for permanent cloud backup
+    void createSubmission(input).catch(() => {
+      // Ignore secondary backup errors so visitor submission still succeeds
+    });
+    return saved;
   };
 
   const handleUpdateSubmissionStatus = async (id: string, status: ServiceRequestStatus) => {
+    if (id.startsWith('sub-')) {
+      if (!adminToken) throw new Error('UNAUTHORIZED');
+      const updated = await updateServerSubmissionStatus(adminToken, id, status);
+      setServerSubmissions((prev) => prev.map((item) => (item.id === id ? updated : item)));
+      return;
+    }
     await updateSubmissionStatus(id, status);
   };
 
   const handleDeleteSubmission = async (id: string) => {
+    if (id.startsWith('sub-')) {
+      if (!adminToken) throw new Error('UNAUTHORIZED');
+      await deleteServerSubmission(adminToken, id);
+      setServerSubmissions((prev) => prev.filter((item) => item.id !== id));
+      return;
+    }
     await deleteSubmission(id);
+  };
+
+  const handleRefreshSubmissions = async () => {
+    if (adminToken) {
+      await loadServerSubmissions(adminToken);
+    }
   };
 
   const handleAdminSignIn = async () => {
@@ -380,6 +460,7 @@ export default function App() {
         onChangeLang={setLang}
         onOpenTeam={() => setTeamOpen(true)}
       />
+      <LiveInfoBar t={t} lang={lang} />
 
       <main className="flex-1">
         {/* FULL-BLEED AUTO-ROTATING HERO SLIDESHOW (7 real photos, 3s interval) */}
@@ -1020,6 +1101,9 @@ export default function App() {
         visitorCount={visitorCount}
         authUser={authUser}
         isFirebaseAdmin={isFirebaseAdmin}
+        hasSubmissionsAccess={hasSubmissionsAccess}
+        onAdminTokenChange={setAdminToken}
+        onRefreshSubmissions={handleRefreshSubmissions}
         submissionsError={submissionsError}
         onAdminSignIn={handleAdminSignIn}
         onAdminSignOut={handleAdminSignOut}
